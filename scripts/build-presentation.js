@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- plain Node script, run outside the app (see docs/INFORME-SESION.md) */
 // Builds docs/NEXUS-presentation.pptx: the demo deck and script for a video of 5 minutes or less.
 const path = require("path");
 const pptxgen = require("pptxgenjs");
