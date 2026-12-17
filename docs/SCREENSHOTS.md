@@ -24,8 +24,11 @@ Convención de nombres: `NN-fase-pantalla-dispositivo.png` (desktop = 1440 px, m
 | # | Archivo | Qué muestra |
 |---|---|---|
 | 10 | `10-github-repo-public.png` | Repositorio público `josephhomeworksai-hash/nexus` en GitHub, ramas main y staging |
+| 11 | `11-vercel-first-deploy.png` | Vercel: "Deployed to Production" en 29 segundos |
+| 12 | `12-vercel-live-landing-desktop.png` | La app publicada en https://nexus-ashy-sigma-pids70lfrk.vercel.app |
+| 13 | `13-vercel-live-portfolio-mobile.jpg` | La app publicada en celular |
 
-Se irán agregando: primer deploy en Vercel, tablas en Supabase, login con Google,
+Se irán agregando: tablas en Supabase, login con Google,
 pago de prueba con Stripe, nota de voz con OpenAI.
 
 ## Pendiente (lo hace el equipo)
