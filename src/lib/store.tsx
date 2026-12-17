@@ -4,6 +4,8 @@
 // each person only ever reads and writes their own rows.
 // The screen updates right away; if Supabase refuses a change, we reload from the database.
 // The plan (Free/Premium) is read from the profile; Stripe will change it later.
+// Photos live in the private Storage bucket "contact-photos", one folder per user,
+// and are shown through temporary signed links.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createClient } from "./supabase/client";
@@ -19,8 +21,8 @@ interface Store {
   plan: Plan;
   customAreas: string[];
   setPlan: (p: Plan) => void;
-  addContact: (c: Omit<Contact, "id">) => string;
-  updateContact: (id: string, patch: Partial<Contact>) => void;
+  addContact: (c: Omit<Contact, "id">, photo?: Blob) => string;
+  updateContact: (id: string, patch: Partial<Contact>, photo?: Blob) => void;
   deleteContact: (id: string) => void;
   addInteraction: (contactId: string, i: Omit<Interaction, "id">) => void;
   addCustomArea: (name: string) => void;
@@ -40,6 +42,8 @@ export function useStore() {
 }
 
 const key = (name: string) => name.trim().toLowerCase();
+const BUCKET = "contact-photos";
+const LINK_SECONDS = 60 * 60;
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const supabase = useMemo(() => createClient(), []);
@@ -53,6 +57,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Area name -> id, kept in a ref so saves always see areas created a moment ago.
   const areaIds = useRef(new Map<string, string>());
+  // Contact id -> its photo's path in Storage, to replace or delete the file later.
+  const photoPaths = useRef(new Map<string, string>());
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -89,11 +95,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       interactionsByContact.set(r.contact_id, [...(interactionsByContact.get(r.contact_id) ?? []), toInteraction(r)]);
     }
 
+    const contactRows = (rows.data ?? []) as ContactRow[];
+    photoPaths.current = new Map(contactRows.filter((r) => r.photo_path).map((r) => [r.id, r.photo_path]));
+    const photoUrls = new Map<string, string>();
+    const paths = [...photoPaths.current.values()];
+    if (paths.length) {
+      const { data: links } = await supabase.storage.from(BUCKET).createSignedUrls(paths, LINK_SECONDS);
+      for (const l of links ?? []) if (l.path && l.signedUrl) photoUrls.set(l.path, l.signedUrl);
+    }
+
     setAreaRows(areaList);
     setPlan(profile.data?.plan === "premium" ? "premium" : "free");
     setContacts(
-      ((rows.data ?? []) as ContactRow[]).map((r) =>
-        toContact(r, areasByContact.get(r.id) ?? [], interactionsByContact.get(r.id) ?? []),
+      contactRows.map((r) =>
+        toContact(r, areasByContact.get(r.id) ?? [], interactionsByContact.get(r.id) ?? [], photoUrls.get(r.photo_path) ?? ""),
       ),
     );
     setLoaded(true);
@@ -115,6 +130,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           setPlan("free");
           setLoaded(false);
           areaIds.current = new Map();
+          photoPaths.current = new Map();
         }
         return id;
       });
@@ -167,6 +183,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [supabase, ensureAreaIds],
   );
 
+  // Uploads a prepared photo into the user's folder, points the contact at it and removes the old file.
+  const savePhoto = useCallback(
+    async (contactId: string, photo: Blob) => {
+      if (!userId) throw new Error("Not signed in");
+      const path = `${userId}/${contactId}/${crypto.randomUUID()}.webp`;
+      const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, photo, { contentType: "image/webp" });
+      if (upErr) throw upErr;
+      const { error } = await supabase.from("contacts").update({ photo_path: path }).eq("id", contactId);
+      if (error) {
+        await supabase.storage.from(BUCKET).remove([path]);
+        throw error;
+      }
+      const old = photoPaths.current.get(contactId);
+      photoPaths.current.set(contactId, path);
+      if (old) await supabase.storage.from(BUCKET).remove([old]);
+    },
+    [supabase, userId],
+  );
+
   const customAreas = useMemo(() => areaRows.filter((a) => a.user_id).map((a) => a.name), [areaRows]);
 
   const value = useMemo<Store>(
@@ -176,7 +211,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       plan,
       customAreas,
       setPlan,
-      addContact: (c) => {
+      addContact: (c, photo) => {
         const id = crypto.randomUUID();
         const interactions = c.interactions.map((i) => ({ ...i, id: crypto.randomUUID() }));
         setContacts((prev) => [{ ...c, id, interactions }, ...prev]);
@@ -193,13 +228,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               );
               if (e) throw e;
             }
+            if (photo) await savePhoto(id, photo);
           } catch {
             saveFailed("this contact");
           }
         })();
         return id;
       },
-      updateContact: (id, patch) => {
+      updateContact: (id, patch, photo) => {
         setContacts((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch } : c)));
         void (async () => {
           try {
@@ -209,6 +245,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               if (error) throw error;
             }
             if (patch.areas) await saveAreas(id, patch.areas, true);
+            if (photo) await savePhoto(id, photo);
           } catch {
             saveFailed("your changes");
           }
@@ -219,7 +256,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         void (async () => {
           // Its areas and interactions go with it (on delete cascade).
           const { error } = await supabase.from("contacts").delete().eq("id", id);
-          if (error) saveFailed("the deletion");
+          if (error) return saveFailed("the deletion");
+          // Storage files are not removed by the database, so delete the photo too.
+          const path = photoPaths.current.get(id);
+          if (path) {
+            photoPaths.current.delete(id);
+            await supabase.storage.from(BUCKET).remove([path]);
+          }
         })();
       },
       addInteraction: (contactId, i) => {
@@ -243,7 +286,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toast,
       showToast,
     }),
-    [loaded, contacts, plan, customAreas, upgradeOpen, toast, showToast, supabase, saveAreas, ensureAreaIds, saveFailed],
+    [loaded, contacts, plan, customAreas, upgradeOpen, toast, showToast, supabase, saveAreas, ensureAreaIds, saveFailed, savePhoto],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

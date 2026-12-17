@@ -6,13 +6,16 @@ Plan del producto: `docs/MASTERPLAN.md` (leerlo antes de cualquier fase nueva). 
 
 ## Estado actual: conectando servicios (Módulo 2)
 
-Login y datos ya son reales; pagos, fotos y AI siguen simulados:
+Login, datos y fotos ya son reales; pagos y AI siguen simulados:
 
 - **Datos:** REALES en Supabase. `src/lib/store.tsx` carga y guarda (contactos, áreas, interacciones, áreas propias) con el
   cliente del navegador; RLS limita cada fila a su dueño. La pantalla cambia al instante y, si Supabase rechaza algo,
   avisa y recarga. `src/lib/db.ts` traduce filas ↔ tipos de `src/lib/data.ts`. La fecha de hoy es la real.
   Los 8 contactos de ejemplo se cargan con `node --env-file=.env.local scripts/seed-sample-contacts.ts <email>`
   (ya cargados en la cuenta de tareas; no duplica). `scripts/` está fuera del tsconfig de la app.
+- **Fotos de contactos:** REALES en Supabase Storage (bucket privado `contact-photos`, carpeta `<user_id>/<contact_id>/`).
+  `src/lib/photo.ts` las reduce en el navegador a WebP de 512 px (quita GPS y otros datos ocultos); `store.tsx` sube,
+  reemplaza (borra la anterior) y borra la foto con el contacto, y las muestra con enlaces firmados de 1 hora.
 - **Login con Google:** REAL (Supabase Auth). `src/proxy.ts` renueva la sesión y manda a `/` a quien entre sin sesión a
   `/contacts`, `/insights`, `/settings` o `/admin`; `(app)/layout.tsx` lee el usuario (`src/lib/auth.ts`) y lo comparte con
   `useSession()`. `/admin` solo para correos en `ADMIN_EMAILS` (variable de Vercel). Callback en `/auth/callback`, salir en
@@ -70,7 +73,8 @@ Siguiente, en este orden:
    puede entrar; solo pide nombre y email, así que no necesita verificación. ✅ Código hecho y probado en localhost.
    Pendiente: añadir los Gmail del equipo a `ADMIN_EMAILS`. **Antes de entregar: rotar el Client secret** (se vio
    en una captura del chat).
-5. Supabase Storage para fotos de contactos (requisito del profesor).
+5. ✅ (17 dic) Supabase Storage para fotos de contactos. Probado: subir, recargar, cambiar (borra la anterior), borrar
+   con el contacto, y sin enlace firmado no se abre. Google ahora siempre muestra "Selecciona una cuenta".
 6. Stripe en modo test (Módulo 3 · 3.2–3.4).
 7. OpenAI: notas de voz, briefing y redactar mail (`OPENAI_API_KEY`).
 8. Quitar el botón "Mockup", auditoría de seguridad y de base de datos, PR `staging` → `main`.

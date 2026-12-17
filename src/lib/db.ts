@@ -41,7 +41,7 @@ export function toInteraction(r: InteractionRow): Interaction {
   return { id: r.id, date: r.date, type: r.type as InteractionType, place: r.place, notes: r.notes, source: r.source };
 }
 
-export function toContact(r: ContactRow, areas: string[], interactions: Interaction[]): Contact {
+export function toContact(r: ContactRow, areas: string[], interactions: Interaction[], photoUrl = ""): Contact {
   return {
     id: r.id,
     firstName: r.first_name,
@@ -56,7 +56,7 @@ export function toContact(r: ContactRow, areas: string[], interactions: Interact
     email: r.email,
     linkedin: r.linkedin,
     phone: r.phone,
-    photo: "", // Photos come with Supabase Storage (next step).
+    photo: photoUrl, // Temporary signed link to the private file in Storage (photo_path).
     nextFollowUp: r.next_follow_up,
     followUpDate: r.follow_up_date ?? "",
     interactions,

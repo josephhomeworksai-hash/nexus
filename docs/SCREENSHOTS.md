@@ -30,6 +30,7 @@ Convención de nombres: `NN-fase-pantalla-dispositivo.png` (desktop = 1440 px, m
 | 14 | `14-supabase-tables.png` | Supabase: las 6 tablas de NEXUS creadas (Table Editor) |
 | 15 | `15-google-login-settings.jpg` | Login real con Google: Settings muestra la cuenta con la que se entró |
 | 16 | `16-supabase-portfolio-real-data.jpg` | El portafolio leyendo los contactos guardados en Supabase |
+| 17 | `17-contact-photo-storage.jpg` | Foto de contacto guardada en Supabase Storage (bucket privado, enlace temporal) |
 
 Se irán agregando: pago de prueba con Stripe, nota de voz con OpenAI.
 
