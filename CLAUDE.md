@@ -9,7 +9,10 @@ Plan del producto: `docs/MASTERPLAN.md` (leerlo antes de cualquier fase nueva). 
 Pantallas reales con datos falsos. Nada está conectado todavía:
 
 - **Datos:** inventados en `src/lib/data.ts`, guardados en memoria por `src/lib/store.tsx` (se reinician al recargar). Pendiente: Supabase.
-- **Login con Google:** simulado, los botones solo llevan a `/contacts`. Las rutas privadas y `/admin` son accesibles sin sesión. Pendiente: Supabase Auth.
+- **Login con Google:** REAL (Supabase Auth). `src/proxy.ts` renueva la sesión y manda a `/` a quien entre sin sesión a
+  `/contacts`, `/insights`, `/settings` o `/admin`; `(app)/layout.tsx` lee el usuario (`src/lib/auth.ts`) y lo comparte con
+  `useSession()`. `/admin` solo para correos en `ADMIN_EMAILS` (variable de Vercel). Callback en `/auth/callback`, salir en
+  `POST /auth/signout`. Con Cache Components, lo que lee la sesión va dentro de `<Suspense>` y tras `await io()`.
 - **Pagos:** el checkout y el portal de Stripe son ventanas simuladas en `src/components/shell.tsx` y `settings`. Pendiente: Stripe en modo test.
 - **Insights (`/insights`):** las estadísticas se calculan en vivo con los contactos del store; al conectar Supabase se calculan con los datos reales (sin AI).
 - **Notas de voz, briefing y redactar mail:** simulados con resultados de ejemplo (`src/components/voice.tsx`, perfil del contacto). No se usa el micrófono ni OpenAI.
@@ -60,8 +63,8 @@ Siguiente, en este orden:
    "NEXUS web"; en Supabase el proveedor Google activo, Site URL = la URL de Vercel y Redirect URLs para localhost,
    producción y previews (`https://nexus-*-josephhomeworksai-9089.vercel.app/**`).
    La app está en modo **Prueba**: solo entran los usuarios de prueba (hoy la cuenta de tareas). Para publicarla Google
-   pide páginas `/privacy` y `/terms` en la marca. Pendiente: código (botón, callback, proteger rutas, `/admin` solo
-   para el equipo), páginas `/privacy` y `/terms`, publicar la app. **Antes de entregar: rotar el Client secret** (se vio
+   pide completar la marca (inicio, `/privacy`, `/terms`, que ya existen). ✅ Código hecho y probado en localhost (17 dic).
+   Pendiente: completar la marca y publicar la app en Google; añadir los Gmail del equipo a `ADMIN_EMAILS`. **Antes de entregar: rotar el Client secret** (se vio
    en una captura del chat).
 5. Supabase Storage para fotos de contactos (requisito del profesor).
 6. Stripe en modo test (Módulo 3 · 3.2–3.4).

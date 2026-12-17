@@ -88,7 +88,6 @@ export const EMPTY_CONTACT: Omit<Contact, "id"> = {
 export const TODAY = new Date(2026, 11, 16);
 export const TODAY_ISO = "2026-12-16";
 
-export const MOCK_USER = { name: "Alex Morgan", email: "alex.morgan@gmail.com" };
 
 export const VOICE_LIMIT = 100;
 export const VOICE_USED = 23;

@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
-import { MOCK_USER } from "@/lib/data";
+import { useSession } from "@/lib/session";
 import { useStore } from "@/lib/store";
-import { GoogleG, Icon, Logo } from "./icons";
+import { GoogleButton } from "./google-button";
+import { Icon, Logo } from "./icons";
 import { Avatar, Modal } from "./ui";
 
 /* ---------- Public pages (landing, pricing, legal) ---------- */
@@ -18,9 +19,9 @@ export function PublicShell({ children }: { children: ReactNode }) {
           <Link href="/"><Logo /></Link>
           <nav className="flex items-center gap-1 sm:gap-2">
             <Link href="/pricing" className="btn btn-ghost btn-sm">Pricing</Link>
-            <Link href="/contacts" className="btn btn-google btn-sm sm:!h-10 sm:!px-4">
-              <GoogleG size={16} /> <span className="hidden sm:inline">Continue with Google</span><span className="sm:hidden">Sign in</span>
-            </Link>
+            <GoogleButton className="btn btn-google btn-sm sm:!h-10 sm:!px-4" iconSize={16}>
+              <span className="hidden sm:inline">Continue with Google</span><span className="sm:hidden">Sign in</span>
+            </GoogleButton>
           </nav>
         </div>
       </header>
@@ -49,11 +50,17 @@ const NAV = [
   { href: "/admin", label: "Admin", icon: "shield" },
 ];
 
+function useNav() {
+  const { isAdmin } = useSession();
+  return isAdmin ? NAV : NAV.filter((n) => n.href !== "/admin");
+}
+
 function TopNav() {
   const path = usePathname();
+  const nav = useNav();
   return (
     <nav className="hidden items-center gap-1 md:flex">
-      {NAV.map((n) => (
+      {nav.map((n) => (
         <Link
           key={n.href}
           href={n.href}
@@ -68,9 +75,10 @@ function TopNav() {
 
 function BottomNav() {
   const path = usePathname();
+  const nav = useNav();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-line bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
-      {NAV.map((n) => (
+      {nav.map((n) => (
         <Link
           key={n.href}
           href={n.href}
@@ -86,6 +94,7 @@ function BottomNav() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { plan, openUpgrade } = useStore();
+  const user = useSession();
   return (
     <div className="min-h-screen pb-28">
       <header className="sticky top-0 z-30 border-b border-line bg-bg/75 backdrop-blur-xl">
@@ -108,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Icon name="plus" size={15} /> Add contact
             </Link>
             <Link href="/settings" aria-label="Account">
-              <Avatar name={MOCK_USER.name} size={34} />
+              <Avatar name={user.name} photo={user.avatarUrl ?? undefined} size={34} />
             </Link>
           </div>
         </div>

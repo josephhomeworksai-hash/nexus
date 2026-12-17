@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { GoogleG, Icon } from "@/components/icons";
 import { Avatar, Modal } from "@/components/ui";
-import { MOCK_USER, VOICE_LIMIT, VOICE_USED } from "@/lib/data";
+import { VOICE_LIMIT, VOICE_USED } from "@/lib/data";
 import { ACCENTS, setPrefs, usePrefs, type Theme, type View } from "@/lib/prefs";
+import { useSession } from "@/lib/session";
 import { useStore } from "@/lib/store";
 
 export default function Settings() {
@@ -16,6 +17,7 @@ export default function Settings() {
   const [confirmText, setConfirmText] = useState("");
   const premium = plan === "premium";
   const prefs = usePrefs();
+  const user = useSession();
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -26,14 +28,16 @@ export default function Settings() {
         <h2 className="font-semibold">Account</h2>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <Avatar name={MOCK_USER.name} size={52} />
+            <Avatar name={user.name} photo={user.avatarUrl ?? undefined} size={52} />
             <div>
-              <p className="font-medium">{MOCK_USER.name}</p>
-              <p className="text-sm text-muted">{MOCK_USER.email}</p>
+              <p className="font-medium">{user.name}</p>
+              <p className="text-sm text-muted">{user.email}</p>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-dim"><GoogleG size={12} /> Signed in with Google</p>
             </div>
           </div>
-          <Link href="/" className="btn"><Icon name="logout" size={16} /> Log out</Link>
+          <form action="/auth/signout" method="post">
+            <button type="submit" className="btn"><Icon name="logout" size={16} /> Log out</button>
+          </form>
         </div>
       </section>
 
