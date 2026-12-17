@@ -35,7 +35,27 @@ Convención de nombres: `NN-fase-pantalla-dispositivo.png` (desktop = 1440 px, m
 | 19 | `19-settings-premium-real.jpg` | Settings tras pagar: Premium activo, precio y renovación leídos de Stripe |
 | 20 | `20-stripe-customer-portal.jpg` | Customer Portal de Stripe para cancelar o cambiar de plan |
 
-Se irán agregando: pago de prueba con Stripe, nota de voz con OpenAI.
+
+### Todas las pantallas (17 dic 2026, localhost con la cuenta de tareas en Premium)
+
+Escritorio a 1440 px y celular a 375 px. Las de celular se sacaron con un marco de 375 px dentro de la app.
+
+| # | Escritorio (1440 px) | Celular (375 px) | Qué muestra |
+|---|---|---|---|
+| 21 | `21-landing-1440.png` | `21-landing-375.png` | Página de inicio |
+| 22 | `22-pricing-1440.png` | `22-pricing-375.png` | Precios: Free y Premium ($4.99/mes o $39/año) |
+| 23 | `23-portfolio-1440.png` | `23-portfolio-375.png` | El portafolio con filtros por empresa, área y ciudad |
+| 24 | `24-contact-profile-1440.png` | `24-contact-profile-375.png` | Perfil: timeline, asistente de AI, datos de contacto |
+| 25 | `25-add-contact-1440.png` | `25-add-contact-375.png` | Agregar contacto (con nota de voz Premium) |
+| 26 | `26-insights-1440.png` | `26-insights-375.png` | Insights: estadísticas en vivo del portafolio |
+| 27 | `27-settings-1440.png` | `27-settings-375.png` | Settings: cuenta, apariencia, plan real y notas de voz del mes |
+| 28 | `28-admin-1440.png` | `28-admin-375.png` | Admin con números reales (solo correos del equipo) |
+| 29 | `29-ai-briefing-no-key-1440.png` | — | El briefing cuando todavía falta la clave de OpenAI: aviso claro, sin romperse |
+| 30 | `30-edit-contact-1440.png` | `30-edit-contact-375.png` | Editar contacto |
+| 31 | `31-privacy-1440.png` | — | Política de privacidad |
+| 32 | — | `32-terms-375.png` | Términos |
+
+Faltan (necesitan la clave de OpenAI): nota de voz → borrador de contacto, briefing y mail generados.
 
 ## Pendiente (lo hace el equipo)
 
