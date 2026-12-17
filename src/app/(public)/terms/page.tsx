@@ -1,6 +1,6 @@
 import { LegalPage } from "@/components/legal";
 
-export const metadata = { title: "Terms of Service — My Portfolio of People" };
+export const metadata = { title: "Terms of Service — NEXUS" };
 
 export default function Terms() {
   return (

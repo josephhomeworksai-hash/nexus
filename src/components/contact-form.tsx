@@ -72,7 +72,7 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
   const backHref = existing ? `/contacts/${existing.id}` : "/contacts";
 
   return (
-    <div className="fade-up mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl">
       <Link href={backHref} className="mb-5 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
         <Icon name="back" size={16} /> {existing ? fullName(existing) : "Portfolio"}
       </Link>
@@ -84,9 +84,9 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
           type="button"
           onClick={() => (plan === "premium" ? setRecording(true) : openUpgrade())}
           className="card card-hover mt-6 flex w-full items-center gap-4 p-4 text-left sm:p-5"
-          style={{ borderColor: "rgba(124,92,255,.4)" }}
+          
         >
-          <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-white" style={{ background: "linear-gradient(135deg,#7c5cff,#4f8cff)" }}>
+          <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-on-accent" style={{ background: "var(--accent)", color: "var(--on-accent)" }}>
             <Icon name="mic" size={24} />
           </span>
           <span className="flex-1">
@@ -216,7 +216,7 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
 
 function VerifyTag({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={(e) => { e.preventDefault(); onClick(); }} className="chip chip-warn !h-5 cursor-pointer !px-2 !text-[10.5px] font-semibold uppercase">
+    <button type="button" onClick={(e) => { e.preventDefault(); onClick(); }} className="chip chip-warn !h-5 cursor-pointer !px-2 !text-[10.5px]">
       Verify
     </button>
   );

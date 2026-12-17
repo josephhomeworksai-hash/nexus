@@ -1,6 +1,6 @@
 import { LegalPage } from "@/components/legal";
 
-export const metadata = { title: "Privacy Policy — My Portfolio of People" };
+export const metadata = { title: "Privacy Policy — NEXUS" };
 
 export default function Privacy() {
   return (
@@ -15,7 +15,7 @@ export default function Privacy() {
         ["We do not sell data", "We never sell or share your data with advertisers."],
         ["Cookies", "We use a single essential cookie to keep you signed in. We do not use tracking cookies."],
         ["Deleting your account", "You can delete your account from Settings at any time. Your contacts, interactions and photos are permanently removed and any subscription is cancelled."],
-        ["Age", "My Portfolio of People is for people aged 18 and over."],
+        ["Age", "NEXUS is for people aged 18 and over."],
       ]}
     />
   );

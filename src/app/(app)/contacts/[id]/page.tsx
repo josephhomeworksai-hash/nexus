@@ -57,20 +57,19 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="fade-up">
+    <div>
       <Link href="/contacts" className="mb-5 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
         <Icon name="back" size={16} /> Portfolio
       </Link>
 
       {/* Header */}
       <div className="card relative overflow-hidden p-5 sm:p-8">
-        <div className="glow -right-20 -top-28 h-64 w-64" style={{ background: "#7c5cff", opacity: 0.25 }} />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-center gap-5">
             <Avatar name={name} photo={c.photo} size={72} />
             <div>
               <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{name}</h1>
-              <p className="mt-1 text-muted">{[c.role, c.company].filter(Boolean).join(" · ") || "No company yet"}</p>
+              <p className="mt-1 text-muted">{c.role && c.company ? `${c.role} at ${c.company}` : c.role || c.company || "No company yet"}</p>
               {c.city && <p className="mt-1 flex items-center gap-1.5 text-sm text-dim"><Icon name="pin" size={14} /> {c.city}</p>}
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {c.areas.map((a) => <span key={a} className="chip">{a}</span>)}
@@ -187,8 +186,8 @@ export default function ProfilePage() {
       <button
         onClick={() => ai("voice")}
         aria-label="Add a voice note"
-        className="fixed bottom-20 right-4 z-30 inline-flex h-16 w-16 items-center justify-center rounded-full text-white md:hidden"
-        style={{ background: "linear-gradient(135deg,#7c5cff,#4f8cff)", boxShadow: "0 12px 36px -6px rgba(124,92,255,.8)" }}
+        className="fixed bottom-20 right-4 z-30 inline-flex h-16 w-16 items-center justify-center rounded-full text-on-accent md:hidden"
+        style={{ background: "var(--accent)", color: "var(--on-accent)", boxShadow: "var(--shadow)" }}
       >
         <Icon name="mic" size={26} />
       </button>
@@ -266,7 +265,7 @@ export default function ProfilePage() {
 
 function Stat({ label, value, sub, small }: { label: string; value: string; sub?: string; small?: boolean }) {
   return (
-    <div className="rounded-2xl border border-line bg-black/25 p-4">
+    <div className="rounded-2xl border border-line bg-sunken p-4">
       <p className="text-xs text-dim">{label}</p>
       <p className={`mt-1 font-medium ${small ? "text-sm leading-snug" : "text-lg first-letter:uppercase"}`}>{value}</p>
       {sub && <p className="mt-1 text-xs text-dim">{sub}</p>}
@@ -317,7 +316,7 @@ function BriefingModal({ c, onClose }: { c: Contact; onClose: () => void }) {
   return (
     <Modal title={`Briefing: ${fullName(c)}`} onClose={onClose} wide>
       {!ready ? <Generating label="Reading your notes and past conversations…" /> : (
-        <div className="fade-up space-y-5 text-[15px] leading-relaxed">
+        <div className="space-y-5 text-[15px] leading-relaxed">
           <Block title="Who they are">
             {fullName(c)}{c.role || c.company ? ` is ${[c.role, c.company].filter(Boolean).join(" at ")}` : ""}. {c.relationship && `Your connection: ${c.relationship}.`}
           </Block>
@@ -343,7 +342,7 @@ function BriefingModal({ c, onClose }: { c: Contact; onClose: () => void }) {
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-accent">{title}</h3>
+      <h3 className="mb-1.5 text-xs font-semibold text-accent">{title}</h3>
       <div className="text-muted">{children}</div>
     </div>
   );
@@ -369,7 +368,7 @@ function EmailModal({ c, onClose }: { c: Contact; onClose: () => void }) {
   return (
     <Modal title="Draft a follow-up email" onClose={onClose} wide>
       {!ready ? <Generating label={`Writing a personal note to ${c.firstName}…`} /> : (
-        <div className="fade-up space-y-4">
+        <div className="space-y-4">
           <Field label="To" hint={!to ? "No email saved for this contact. Type one here or add it to the profile." : undefined}>
             <input className="input" type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="name@company.com" />
           </Field>

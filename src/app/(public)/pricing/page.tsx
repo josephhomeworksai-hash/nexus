@@ -23,16 +23,15 @@ export default function Pricing() {
   const [yearly, setYearly] = useState(true);
   return (
     <section className="relative mx-auto max-w-4xl px-5 py-16 sm:py-24">
-      <div className="glow left-1/2 top-0 h-[300px] w-[500px] -translate-x-1/2" style={{ background: "#7c5cff", opacity: 0.3 }} />
       <div className="relative text-center">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Simple pricing</h1>
         <p className="mx-auto mt-4 max-w-md text-muted">Keep your whole network for free. Pay only if you want the AI to do the typing.</p>
-        <div className="mt-8 inline-flex rounded-full border border-line2 bg-white/[0.03] p-1 text-sm">
+        <div className="mt-8 inline-flex rounded-full border border-line2 bg-ink/[0.03] p-1 text-sm">
           {[false, true].map((y) => (
             <button
               key={String(y)}
               onClick={() => setYearly(y)}
-              className={`rounded-full px-4 py-1.5 transition-colors ${yearly === y ? "bg-white/10 text-ink" : "text-muted"}`}
+              className={`rounded-full px-4 py-1.5 transition-colors ${yearly === y ? "bg-ink/10 text-ink" : "text-muted"}`}
             >
               {y ? "Yearly · save 35%" : "Monthly"}
             </button>
@@ -53,8 +52,8 @@ export default function Pricing() {
           </ul>
         </div>
 
-        <div className="card relative p-7" style={{ borderColor: "rgba(124,92,255,.55)", boxShadow: "0 20px 60px -20px rgba(124,92,255,.5)" }}>
-          <span className="chip absolute right-6 top-6"><Icon name="sparkle" size={12} /> AI included</span>
+        <div className="card relative p-7" style={{ borderColor: "var(--accent)" }}>
+          <span className="chip absolute right-6 top-6">AI included</span>
           <h2 className="text-lg font-semibold">Premium</h2>
           <p className="mt-4">
             <span className="text-5xl font-semibold tracking-tight">{yearly ? "$39" : "$4.99"}</span>

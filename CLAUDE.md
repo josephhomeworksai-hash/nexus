@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# My Portfolio of People
+# NEXUS (antes "My Portfolio of People")
 
 Plan del producto: `docs/MASTERPLAN.md` (leerlo antes de cualquier fase nueva). Toda la interfaz va en inglés.
 
@@ -13,6 +13,7 @@ Pantallas reales con datos falsos. Nada está conectado todavía:
 - **Pagos:** el checkout y el portal de Stripe son ventanas simuladas en `src/components/shell.tsx` y `settings`. Pendiente: Stripe en modo test.
 - **Insights (`/insights`):** las estadísticas se calculan en vivo con los contactos del store; al conectar Supabase se calculan con los datos reales (sin AI).
 - **Notas de voz, briefing y redactar mail:** simulados con resultados de ejemplo (`src/components/voice.tsx`, perfil del contacto). No se usa el micrófono ni OpenAI.
+- **Apariencia:** tema, acento y vista del portafolio viven en `src/lib/prefs.ts` (localStorage, clave `nexus-prefs`). Los colores son variables CSS en `src/app/globals.css` (`data-theme` y `data-accent` en `<html>`): usar siempre los tokens (`bg-surface`, `text-muted`, `bg-accent`, `text-on-accent`…), nunca colores fijos.
 - El botón amarillo "Mockup" (abajo a la izquierda) cambia entre Free/Premium y vacía o restaura los datos. Se quita al conectar datos reales.
 
 ## Git

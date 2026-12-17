@@ -81,13 +81,13 @@ export default function InsightsPage() {
   const locked = plan !== "premium";
 
   return (
-    <div className="fade-up">
+    <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Insights</h1>
           <p className="mt-1.5 text-muted">Your portfolio of people, by the numbers.</p>
         </div>
-        <span className="chip"><Icon name="sparkle" size={12} /> Premium</span>
+        <span className="chip">Premium</span>
       </div>
 
       <div className="relative mt-7">
@@ -110,7 +110,7 @@ export default function InsightsPage() {
               <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/15 text-accent"><Icon name="chart" size={22} /></span>
               <h2 className="mt-4 text-lg font-semibold">Insights is a Premium feature</h2>
               <p className="mt-2 text-sm text-muted">See who you know by area, company and city, how active your network is and which relationships are going cold.</p>
-              <button className="btn btn-primary mt-6 w-full" onClick={openUpgrade}><Icon name="sparkle" size={15} /> Upgrade to Premium</button>
+              <button className="btn btn-primary mt-6 w-full" onClick={openUpgrade}>Upgrade to Premium</button>
             </div>
           </div>
         )}
@@ -282,11 +282,11 @@ function BarList({ rows, initial, keepOrder }: { rows: Row[]; initial: number; k
           return (
             <li key={r.label}>
               {r.href ? (
-                <Link href={r.href} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[0.05]" title={`${r.label}: ${r.value} — see them`}>
+                <Link href={r.href} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-ink/[0.05]" title={`${r.label}: ${r.value} — see them`}>
                   {inner}
                 </Link>
               ) : (
-                <div className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[0.05]" title={`${r.label}: ${r.value}`}>
+                <div className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-ink/[0.05]" title={`${r.label}: ${r.value}`}>
                   {inner}
                 </div>
               )}

@@ -48,8 +48,8 @@ export function VoiceRecorder({
               ))}
             </div>
             <span
-              className="breathe inline-flex h-20 w-20 items-center justify-center rounded-full text-white"
-              style={{ background: "linear-gradient(135deg,#7c5cff,#4f8cff)" }}
+              className="breathe inline-flex h-20 w-20 items-center justify-center rounded-full text-on-accent"
+              style={{ background: "var(--accent)", color: "var(--on-accent)" }}
             >
               <Icon name="mic" size={32} />
             </span>

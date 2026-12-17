@@ -86,9 +86,9 @@ export function AreaPicker({ value, onChange }: { value: string[]; onChange: (ar
             <div className="max-h-72 overflow-y-auto py-1">
               {groups.map((g) => (
                 <div key={g.group}>
-                  <p className="sticky top-0 bg-surface2 px-3.5 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-wider text-dim">{g.group}</p>
+                  <p className="sticky top-0 bg-surface2 px-3.5 pb-1 pt-2.5 text-[11px] font-semibold text-dim">{g.group}</p>
                   {g.areas.map((a) => (
-                    <button key={a} type="button" className="block w-full px-3.5 py-2 text-left text-sm hover:bg-white/[0.06]" onClick={() => add(a)}>
+                    <button key={a} type="button" className="block w-full px-3.5 py-2 text-left text-sm hover:bg-ink/[0.06]" onClick={() => add(a)}>
                       {a}
                     </button>
                   ))}
@@ -100,7 +100,7 @@ export function AreaPicker({ value, onChange }: { value: string[]; onChange: (ar
             {/* "Other" is always visible at the bottom */}
             <div className="border-t border-line p-1.5">
               {q && !exact ? (
-                <button type="button" className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-accent hover:bg-white/[0.06]" onClick={() => addOwn(query)}>
+                <button type="button" className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-accent hover:bg-ink/[0.06]" onClick={() => addOwn(query)}>
                   <Icon name="plus" size={14} /> Other: add “{query.trim()}” as your own area
                 </button>
               ) : otherOpen ? (
@@ -119,7 +119,7 @@ export function AreaPicker({ value, onChange }: { value: string[]; onChange: (ar
                   </button>
                 </div>
               ) : (
-                <button type="button" className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-accent hover:bg-white/[0.06]" onClick={() => setOtherOpen(true)}>
+                <button type="button" className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-accent hover:bg-ink/[0.06]" onClick={() => setOtherOpen(true)}>
                   <Icon name="plus" size={14} /> Other — write your own area
                 </button>
               )}

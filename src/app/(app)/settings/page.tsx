@@ -6,6 +6,7 @@ import { useState } from "react";
 import { GoogleG, Icon } from "@/components/icons";
 import { Avatar, Modal } from "@/components/ui";
 import { MOCK_USER, VOICE_LIMIT, VOICE_USED } from "@/lib/data";
+import { ACCENTS, setPrefs, usePrefs, type Theme, type View } from "@/lib/prefs";
 import { useStore } from "@/lib/store";
 
 export default function Settings() {
@@ -14,9 +15,10 @@ export default function Settings() {
   const [panel, setPanel] = useState<null | "portal" | "delete">(null);
   const [confirmText, setConfirmText] = useState("");
   const premium = plan === "premium";
+  const prefs = usePrefs();
 
   return (
-    <div className="fade-up mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl">
       <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
 
       {/* Account */}
@@ -35,8 +37,51 @@ export default function Settings() {
         </div>
       </section>
 
+      {/* Appearance */}
+      <section className="card mt-5 p-5 sm:p-7">
+        <h2 className="font-semibold">Appearance</h2>
+        <p className="mt-1 text-sm text-muted">Saved on this device.</p>
+
+        <div className="mt-6 space-y-6">
+          <Setting label="Theme">
+            <div className="seg" role="group" aria-label="Theme">
+              {([["dark", "Dark"], ["light", "Light"], ["system", "Match my device"]] as [Theme, string][]).map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={prefs.theme === id} onClick={() => setPrefs({ theme: id })}>{label}</button>
+              ))}
+            </div>
+          </Setting>
+
+          <Setting label="Accent color">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Accent color">
+              {ACCENTS.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  aria-pressed={prefs.accent === a.id}
+                  onClick={() => setPrefs({ accent: a.id })}
+                  className={`flex h-9 items-center gap-2 rounded-lg border px-3 text-sm transition-colors ${prefs.accent === a.id ? "border-ink/40 text-ink" : "border-line text-muted hover:text-ink"}`}
+                >
+                  <span className="h-3.5 w-3.5 rounded-full" style={{ background: a.swatch }} />
+                  {a.label}
+                </button>
+              ))}
+            </div>
+          </Setting>
+
+          <Setting label="Show my portfolio as">
+            <div className="seg" role="group" aria-label="Portfolio view">
+              {([["cards", "Cards", "grid"], ["list", "List", "list"]] as [View, string, string][]).map(([id, label, icon]) => (
+                <button key={id} type="button" aria-pressed={prefs.view === id} onClick={() => setPrefs({ view: id })}>
+                  <Icon name={icon} size={14} /> {label}
+                </button>
+              ))}
+            </div>
+          </Setting>
+        </div>
+      </section>
+
       {/* Plan */}
-      <section className="card mt-5 p-5 sm:p-7" style={premium ? { borderColor: "rgba(124,92,255,.45)" } : undefined}>
+      <section className="card mt-5 p-5 sm:p-7" >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="font-semibold">Plan</h2>
@@ -51,7 +96,7 @@ export default function Settings() {
           {premium ? (
             <button className="btn" onClick={() => setPanel("portal")}><Icon name="external" size={15} /> Manage subscription</button>
           ) : (
-            <button className="btn btn-primary" onClick={openUpgrade}><Icon name="sparkle" size={15} /> Upgrade to Premium</button>
+            <button className="btn btn-primary" onClick={openUpgrade}>Upgrade to Premium</button>
           )}
         </div>
 
@@ -59,10 +104,10 @@ export default function Settings() {
           <div className="mt-6 border-t border-line pt-5">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted">Voice notes this month</span>
-              <span className="font-mono">{VOICE_USED} / {VOICE_LIMIT}</span>
+              <span className="tabular-nums">{VOICE_USED} / {VOICE_LIMIT}</span>
             </div>
-            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/[0.07]">
-              <div className="h-full rounded-full" style={{ width: `${(VOICE_USED / VOICE_LIMIT) * 100}%`, background: "linear-gradient(90deg,#7c5cff,#4f8cff)" }} />
+            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-ink/[0.07]">
+              <div className="h-full rounded-full" style={{ width: `${(VOICE_USED / VOICE_LIMIT) * 100}%`, background: "var(--accent)" }} />
             </div>
             <p className="mt-2 text-xs text-dim">Up to 4 minutes per note. Resets on the 1st of each month.</p>
           </div>
@@ -88,7 +133,7 @@ export default function Settings() {
       </section>
 
       {/* Danger zone */}
-      <section className="card mt-5 p-5 sm:p-7" style={{ borderColor: "rgba(255,93,115,.28)" }}>
+      <section className="card mt-5 p-5 sm:p-7" style={{ borderColor: "color-mix(in oklab, var(--danger) 30%, transparent)" }}>
         <h2 className="font-semibold text-danger">Delete account</h2>
         <p className="mt-2 text-sm text-muted">
           Permanently deletes your account, contacts, interactions and photos{premium ? ", and cancels your subscription" : ""}.
@@ -101,10 +146,10 @@ export default function Settings() {
           <div className="mb-4 flex items-center justify-between text-xs text-dim">
             <span>Stripe Customer Portal · simulated</span><span className="chip chip-warn !h-5">Test mode</span>
           </div>
-          <div className="rounded-2xl border border-line bg-black/30 p-4 text-sm">
+          <div className="rounded-2xl border border-line bg-sunken p-4 text-sm">
             <div className="flex justify-between"><span className="text-muted">Plan</span><span>Premium · yearly</span></div>
             <div className="mt-2 flex justify-between"><span className="text-muted">Next payment</span><span>$39.00 on Dec 16, 2027</span></div>
-            <div className="mt-2 flex justify-between"><span className="text-muted">Card</span><span className="font-mono">•••• 4242</span></div>
+            <div className="mt-2 flex justify-between"><span className="text-muted">Card</span><span className="tabular-nums">•••• 4242</span></div>
           </div>
           <p className="mt-4 text-sm text-muted">If you cancel, you keep Premium until the end of the period you paid for, then go back to Free. You never lose your contacts.</p>
           <div className="mt-6 flex justify-end gap-2.5">
@@ -121,7 +166,7 @@ export default function Settings() {
           </p>
           <label className="mt-5 block">
             <span className="label">Type DELETE to confirm</span>
-            <input className="input font-mono" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="DELETE" />
+            <input className="input tabular-nums" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="DELETE" />
           </label>
           <div className="mt-6 flex justify-end gap-2.5">
             <button className="btn" onClick={() => setPanel(null)}>Cancel</button>
@@ -135,6 +180,15 @@ export default function Settings() {
           </div>
         </Modal>
       )}
+    </div>
+  );
+}
+
+function Setting({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+      <span className="text-sm text-muted">{label}</span>
+      {children}
     </div>
   );
 }

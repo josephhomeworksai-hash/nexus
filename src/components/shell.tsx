@@ -57,7 +57,7 @@ function TopNav() {
         <Link
           key={n.href}
           href={n.href}
-          className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${path.startsWith(n.href) ? "bg-white/[0.07] text-ink" : "text-muted hover:text-ink"}`}
+          className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${path.startsWith(n.href) ? "bg-ink/[0.07] text-ink" : "text-muted hover:text-ink"}`}
         >
           {n.label}
         </Link>
@@ -99,10 +99,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2">
             {plan === "free" ? (
               <button className="btn btn-sm" onClick={openUpgrade}>
-                <Icon name="sparkle" size={14} className="text-accent" /> Upgrade
+                Upgrade
               </button>
             ) : (
-              <span className="chip"><Icon name="sparkle" size={12} /> Premium</span>
+              <span className="chip">Premium</span>
             )}
             <Link href="/contacts/new" className="btn btn-primary btn-sm hidden sm:inline-flex">
               <Icon name="plus" size={15} /> Add contact
@@ -163,7 +163,7 @@ function UpgradeModal() {
           <button
             key={id}
             onClick={() => setBilling(id)}
-            className={`rounded-2xl border p-4 text-left transition-colors ${billing === id ? "border-accent bg-accent/10" : "border-line2 hover:border-line2 hover:bg-white/[0.03]"}`}
+            className={`rounded-2xl border p-4 text-left transition-colors ${billing === id ? "border-accent bg-accent/10" : "border-line2 hover:border-line2 hover:bg-ink/[0.03]"}`}
           >
             <span className="text-xs capitalize text-muted">{id}</span>
             <span className="mt-1 block text-2xl font-semibold">{price}</span>
@@ -172,16 +172,16 @@ function UpgradeModal() {
         ))}
       </div>
 
-      <div className="mt-5 rounded-2xl border border-line bg-black/30 p-4">
+      <div className="mt-5 rounded-2xl border border-line bg-sunken p-4">
         <div className="mb-3 flex items-center justify-between text-xs text-dim">
           <span>Stripe Checkout · simulated</span>
           <span className="chip chip-warn !h-5">Test mode</span>
         </div>
         <div className="space-y-2.5">
-          <input className="input font-mono" readOnly value="4242 4242 4242 4242" aria-label="Test card number" />
+          <input className="input tabular-nums" readOnly value="4242 4242 4242 4242" aria-label="Test card number" />
           <div className="grid grid-cols-2 gap-2.5">
-            <input className="input font-mono" readOnly value="12 / 34" aria-label="Expiry" />
-            <input className="input font-mono" readOnly value="123" aria-label="CVC" />
+            <input className="input tabular-nums" readOnly value="12 / 34" aria-label="Expiry" />
+            <input className="input tabular-nums" readOnly value="123" aria-label="CVC" />
           </div>
         </div>
         <p className="mt-3 text-xs text-dim">In the real app this is Stripe&apos;s own payment page. Your card never touches our servers.</p>
@@ -229,7 +229,7 @@ function MockBar() {
       )}
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 rounded-full border border-warn/40 bg-[#1d1a10] px-3 py-1.5 text-[11px] font-medium text-warn shadow-lg"
+        className="flex items-center gap-1.5 rounded-full border border-warn/40 bg-surface2 px-3 py-1.5 text-[11px] font-medium text-warn shadow-lg"
       >
         <Icon name="bolt" size={12} /> Mockup · {plan === "free" ? "Free" : "Premium"}
       </button>

@@ -28,6 +28,8 @@ const PATHS: Record<string, ReactNode> = {
   camera: (<><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>),
   clock: (<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
   shield: (<><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></>),
+  grid: (<><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>),
+  list: (<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />),
   gear: (<><circle cx="12" cy="12" r="3" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></>),
   chart: (<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />),
   external: (<><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>),
@@ -68,18 +70,20 @@ export function GoogleG({ size = 18 }: { size?: number }) {
 
 export function Logo({ size = 28 }: { size?: number }) {
   return (
-    <span className="inline-flex items-center gap-2.5 font-semibold tracking-tight">
+    <span className="inline-flex items-center gap-2.5">
       <span
-        className="inline-flex items-center justify-center rounded-[9px] text-white"
-        style={{ width: size, height: size, background: "linear-gradient(135deg,#7c5cff,#4f8cff)" }}
+        className="inline-flex items-center justify-center rounded-[8px]"
+        style={{ width: size, height: size, background: "var(--accent)", color: "var(--on-accent)" }}
       >
-        <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-          <circle cx="8" cy="9" r="3" />
-          <circle cx="17" cy="8" r="2.2" />
-          <path d="M3 19a5 5 0 0 1 10 0M14.5 13.500a4 4 0 0 1 6.500 3.500" />
+        {/* Three linked nodes: the network */}
+        <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <path d="M6.5 16.5L12 6.5l5.5 10z" opacity=".55" />
+          <circle cx="12" cy="6.5" r="2.6" fill="currentColor" stroke="none" />
+          <circle cx="6.5" cy="16.5" r="2.6" fill="currentColor" stroke="none" />
+          <circle cx="17.5" cy="16.5" r="2.6" fill="currentColor" stroke="none" />
         </svg>
       </span>
-      <span className="text-[15px] max-[420px]:hidden">Portfolio of People</span>
+      <span className="font-display text-[17px] font-bold tracking-[0.08em]">NEXUS</span>
     </span>
   );
 }

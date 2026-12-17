@@ -1,6 +1,6 @@
-# MASTERPLAN · My Portfolio of People
+# MASTERPLAN · NEXUS
 
-> Nombre provisorio. Proyecto final (HW6) de "AI Assisted Development of Products and Services".
+> Nombre del producto: **NEXUS** (antes "My Portfolio of People"). Proyecto final (HW6) de "AI Assisted Development of Products and Services".
 > Equipo: Sruly, Joel Aserraf, Joseph Benzaquen.
 > Estado: **completo** (los 19 bloques respondidos). Listo para empezar a construir.
 > **Toda la web es en inglés:** cada texto, botón, instrucción, mensaje de error, email y lista que ve el usuario. (Este master plan está en español solo para el equipo.)
@@ -15,7 +15,7 @@ Servicios externos: **Google OAuth** (login), **Stripe** en modo test (pagos) y 
 ---
 
 ## 1. Visión
-**En una frase:** My Portfolio of People es tu portafolio de relaciones profesionales: anotas a cada persona que conoces, con el contexto de cómo se conocieron y de qué hablaron, y la encuentras en segundos cuando la necesitas.
+**En una frase:** NEXUS es tu portafolio de relaciones profesionales: anotas a cada persona que conoces, con el contexto de cómo se conocieron y de qué hablaron, y la encuentras en segundos cuando la necesitas.
 
 **Problema:** cuando estás construyendo tu carrera conoces gente constantemente (Goldman Sachs en Equities, BCG en consulting, una conferencia, un amigo de un amigo). Semanas después ya no te acuerdas de quién era, de qué hablaron ni de cuándo fue la última vez. Los datos quedan repartidos entre el celular, LinkedIn, el mail y la app de notas, y nada te deja buscar por lo que de verdad importa, por ejemplo "¿a quién conozco en BCG?".
 
@@ -109,11 +109,11 @@ Servicios externos: **Google OAuth** (login), **Stripe** en modo test (pagos) y 
 | Pública | `/` | Landing: qué es, cómo funciona, botón "Entrar con Google" |
 | Pública | `/pricing` | Plan Free vs. Premium |
 | Pública | `/privacy`, `/terms` | Política de privacidad y términos |
-| Privada | `/contacts` | El portafolio: lista con filtros (empresa, área), búsqueda y marca en los contactos sin medio de contacto |
+| Privada | `/contacts` | El portafolio: en **tarjetas o en lista** (se cambia ahí mismo o en Settings), con filtros (empresa, área, ciudad), búsqueda y marca en los contactos sin medio de contacto |
 | Privada | `/contacts/new` | Agregar contacto: formulario para escribir + botón de micrófono (Premium) que lo llena solo |
 | Privada | `/contacts/[id]` | Perfil: datos, puntos clave, aviso si no hay medio de contacto, **línea de tiempo de interacciones**, botón "Agregar interacción" (escribir o micrófono) y botones de AI (briefing, redactar mail) |
 | Privada | `/insights` | Dashboard de estadísticas del portafolio (Premium; en Free se ve bloqueado) |
-| Privada | `/settings` | Cuenta, plan, cancelar suscripción y borrar cuenta |
+| Privada | `/settings` | Cuenta, **apariencia** (tema, color de acento, vista del portafolio), plan, cancelar suscripción y borrar cuenta |
 | Admin | `/admin` | Panel del equipo (bloque 10) |
 
 ## 7. Modelo de datos
@@ -182,12 +182,13 @@ Ruta `/admin`, solo accesible para los emails del equipo.
 
 ## 13. Diseño
 - **Referencias:** Mesh (antes Clay) y Dex, personal CRMs con una estética moderna.
-- **Sensación:** atractivo, moderno, que se vea como una app de 2026, avanzada y premium. No una planilla.
-- **Oscuro primero:** fondo casi negro / gris muy oscuro, con tarjetas un poco más claras, bordes sutiles y degradados suaves. El modo oscuro es el diseño principal; un modo claro queda para el futuro.
-- **Colores:** un acento moderno y vivo sobre el fondo oscuro (por ejemplo violeta o azul eléctrico), usado en botones principales, el micrófono y los estados activos. Texto blanco y grises para la información secundaria.
-- **Tipografía:** sans-serif moderna (Inter o Geist).
-- **Detalles:** animaciones suaves (al abrir un perfil, al grabar una nota de voz el micrófono "respira" con una onda de audio), íconos limpios, mucho espacio.
-- **Portafolio:** tarjetas de contacto con foto, nombre, empresa, áreas y "último contacto hace X días".
+- **Sensación:** moderno y premium, pero **"menos AI"**: nada de degradados violeta-azul, brillos difuminados, texto con degradado ni íconos de chispas decorativos. Colores planos, bordes finos, una sola tipografía con personalidad para títulos. La chispa (✦) solo aparece en las funciones que de verdad usan AI.
+- **Nombre y logo:** wordmark **NEXUS** + un ícono de tres nodos conectados (la red) sobre el color de acento.
+- **Tipografía:** Bricolage Grotesque para títulos y el logo; Geist para el texto.
+- **Temas (en Settings → Appearance):** oscuro (por defecto), claro o "igual que mi dispositivo". Se guarda en el navegador (preferencia del dispositivo, no de la cuenta).
+- **Color de acento (en Settings):** Violet (por defecto), Blue, Teal o Graphite. Se usa en botones principales, el micrófono, gráficos y estados activos.
+- **Vista del portafolio:** tarjetas (foto, nombre, rol, ciudad, áreas, "último contacto hace X días") o lista (filas densas con columnas nombre, empresa, ciudad, áreas y último contacto). Se cambia con un botón en el portafolio o en Settings.
+- **Movimiento:** solo cuando responde a una acción (abrir un modal, el micrófono que "respira" al grabar, el texto de carga de la AI). Sin animaciones de entrada en cada sección.
 - **Perfil:** línea de tiempo vertical de interacciones, cada una con su ícono según el tipo.
 - **Celular:** tiene que funcionar perfecto en el celular (las notas de voz se graban saliendo de una reunión), con el botón del micrófono grande y siempre a mano.
 
@@ -228,4 +229,4 @@ Ruta `/admin`, solo accesible para los emails del equipo.
 ## 19. Roadmap por fases
 - **Fase 1 (MVP publicable):** las 10 funcionalidades del bloque 3, desplegadas en Vercel en una URL pública.
 - **Fase 2:** escanear tarjetas de presentación, importar CSV, insights del portafolio, sugerencias de introducciones, recordatorios de seguimiento por email.
-- **Fase 3:** enviar mails desde Gmail con la Gmail API, login con email y contraseña, preguntas en lenguaje natural sobre la red, modo claro, app móvil.
+- **Fase 3:** enviar mails desde Gmail con la Gmail API, login con email y contraseña, preguntas en lenguaje natural sobre la red, app móvil.

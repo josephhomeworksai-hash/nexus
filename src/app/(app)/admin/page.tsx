@@ -50,7 +50,7 @@ export default function Admin() {
   const users = USERS.filter((u) => (!planFilter || u[2] === planFilter) && `${u[0]} ${u[1]}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <div className="fade-up">
+    <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="chip chip-muted mb-3"><Icon name="lock" size={11} /> Team only</span>
@@ -82,7 +82,7 @@ export default function Admin() {
             {WEEKS.map(([week, n]) => (
               <div key={week} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
                 <span className="text-xs text-muted">{n}</span>
-                <div className="w-full rounded-t-lg" style={{ height: `${(n / max) * 78}%`, background: "linear-gradient(180deg,#7c5cff,rgba(79,140,255,.35))" }} />
+                <div className="w-full rounded-t-[4px]" style={{ height: `${(n / max) * 78}%`, background: "var(--accent)" }} />
                 <span className="whitespace-nowrap text-[10.5px] text-dim">{week}</span>
               </div>
             ))}
@@ -111,7 +111,7 @@ export default function Admin() {
         <div className="mt-4 grid gap-x-10 sm:grid-cols-2">
           {EVENTS.map(([label, n]) => (
             <div key={label} className="flex items-center justify-between border-b border-line py-3 text-sm">
-              <span className="text-muted">{label}</span><span className="font-mono">{n}</span>
+              <span className="text-muted">{label}</span><span className="tabular-nums">{n}</span>
             </div>
           ))}
         </div>
@@ -145,7 +145,7 @@ export default function Admin() {
                   </td>
                   <td><span className={`chip ${plan === "premium" ? "" : "chip-muted"} capitalize`}>{plan}</span></td>
                   <td className="text-muted">{joined}</td>
-                  <td className="text-right font-mono">{ai}</td>
+                  <td className="text-right tabular-nums">{ai}</td>
                 </tr>
               ))}
               {users.length === 0 && <tr><td colSpan={4} className="py-8 text-center text-dim">No users match.</td></tr>}

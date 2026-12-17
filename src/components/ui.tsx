@@ -3,14 +3,8 @@
 import { useEffect, type ReactNode } from "react";
 import { Icon } from "./icons";
 
-const GRADIENTS = [
-  ["#7c5cff", "#4f8cff"],
-  ["#ff7eb3", "#7c5cff"],
-  ["#34d1bf", "#4f8cff"],
-  ["#ffb86b", "#ff5d8f"],
-  ["#5ee7a0", "#2bb3c0"],
-  ["#a78bfa", "#ec4899"],
-];
+// Flat, muted avatar hues (no gradients). Same name → same color.
+const AVATAR_HUES = [262, 214, 176, 32, 340, 140];
 
 export function Avatar({ name, photo, size = 48 }: { name: string; photo?: string; size?: number }) {
   const initials = name
@@ -20,7 +14,7 @@ export function Avatar({ name, photo, size = 48 }: { name: string; photo?: strin
     .map((w) => w[0]?.toUpperCase())
     .join("");
   const hash = [...name].reduce((a, ch) => a + ch.charCodeAt(0), 0);
-  const [a, b] = GRADIENTS[hash % GRADIENTS.length];
+  const hue = AVATAR_HUES[hash % AVATAR_HUES.length];
   const style = { width: size, height: size, fontSize: size * 0.36 };
   if (photo) {
     // eslint-disable-next-line @next/next/no-img-element
@@ -28,8 +22,13 @@ export function Avatar({ name, photo, size = 48 }: { name: string; photo?: strin
   }
   return (
     <span
-      style={{ ...style, background: `linear-gradient(135deg, ${a}, ${b})` }}
-      className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white"
+      style={{
+        ...style,
+        background: `color-mix(in oklab, hsl(${hue} 70% 60%) 22%, var(--surface))`,
+        color: `color-mix(in oklab, hsl(${hue} 70% 60%) 85%, var(--ink))`,
+        border: `1px solid color-mix(in oklab, hsl(${hue} 70% 60%) 30%, transparent)`,
+      }}
+      className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold"
     >
       {initials || "?"}
     </span>
@@ -77,9 +76,7 @@ export function Modal({
 
 export function PremiumTag() {
   return (
-    <span className="chip !h-5 !px-2 !text-[10.5px] font-semibold uppercase tracking-wide">
-      <Icon name="sparkle" size={11} /> Premium
-    </span>
+    <span className="chip !h-5 !px-2 !text-[11px] font-medium">Premium</span>
   );
 }
 
