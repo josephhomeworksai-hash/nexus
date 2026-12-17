@@ -5,6 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 import type { SessionUser } from "@/lib/session";
 
 // Team emails allowed into /admin, from the ADMIN_EMAILS env var (comma-separated).
+export function isAdminEmail(email: string | undefined) {
+  const e = (email ?? "").trim().toLowerCase();
+  return e !== "" && adminEmails().includes(e);
+}
+
 function adminEmails() {
   return (process.env.ADMIN_EMAILS ?? "")
     .split(",")

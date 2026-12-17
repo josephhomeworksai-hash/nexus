@@ -106,7 +106,8 @@ export async function loadContactForAi(supabase: SupabaseClient, contactId: stri
 /** The contact as plain text for the model (only what the user saved). */
 export function describeContact(c: NonNullable<Awaited<ReturnType<typeof loadContactForAi>>>) {
   const r = c.contact;
-  const line = (label: string, v: string) => (v?.trim() ? `${label}: ${v.trim()}` : "");
+  // Clipped so one huge field can't make a request expensive.
+  const line = (label: string, v: string) => (v?.trim() ? `${label}: ${v.trim().slice(0, 2000)}` : "");
   return [
     line("Name", `${r.first_name} ${r.last_name}`),
     line("Role", r.role), line("Company", r.company), line("City", r.city),
@@ -116,7 +117,7 @@ export function describeContact(c: NonNullable<Awaited<ReturnType<typeof loadCon
     line("Follow-up date", r.follow_up_date ?? ""),
     c.interactions.length
       ? "Conversations (newest first):\n" +
-        c.interactions.map((i) => `- ${i.date} · ${i.type}${i.place ? ` · ${i.place}` : ""}: ${i.notes}`).join("\n")
+        c.interactions.map((i) => `- ${i.date} · ${i.type}${i.place ? ` · ${i.place.slice(0, 200)}` : ""}: ${i.notes.slice(0, 1500)}`).join("\n")
       : "No conversations logged yet.",
   ].filter(Boolean).join("\n");
 }
