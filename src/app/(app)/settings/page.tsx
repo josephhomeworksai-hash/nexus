@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { GoogleG, Icon } from "@/components/icons";
 import { goToStripe } from "@/components/shell";
 import { Avatar, Modal } from "@/components/ui";
-import { VOICE_LIMIT, VOICE_USED } from "@/lib/data";
+import { VOICE_LIMIT } from "@/lib/data";
+import { createClient } from "@/lib/supabase/client";
 import { ACCENTS, setPrefs, usePrefs, type Theme, type View } from "@/lib/prefs";
 import { useSession } from "@/lib/session";
 import { useStore } from "@/lib/store";
@@ -40,6 +41,22 @@ export default function Settings() {
     })();
     return () => { stop = true; };
   }, [checkout, refreshPlan, showToast, router]);
+
+  // Voice notes used this month (rows in ai_usage; the server enforces the limit).
+  const [voiceUsed, setVoiceUsed] = useState<number | null>(null);
+  useEffect(() => {
+    if (!premium) return;
+    let stop = false;
+    const now = new Date();
+    const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+    createClient()
+      .from("ai_usage")
+      .select("id", { count: "exact", head: true })
+      .in("kind", ["voice_contact", "voice_interaction"])
+      .gte("created_at", since)
+      .then(({ count }) => { if (!stop) setVoiceUsed(count ?? 0); });
+    return () => { stop = true; };
+  }, [premium]);
 
   // Price and renewal date, straight from Stripe.
   useEffect(() => {
@@ -150,10 +167,10 @@ export default function Settings() {
           <div className="mt-6 border-t border-line pt-5">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted">Voice notes this month</span>
-              <span className="tabular-nums">{VOICE_USED} / {VOICE_LIMIT}</span>
+              <span className="tabular-nums">{voiceUsed ?? "…"} / {VOICE_LIMIT}</span>
             </div>
             <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-ink/[0.07]">
-              <div className="h-full rounded-full" style={{ width: `${(VOICE_USED / VOICE_LIMIT) * 100}%`, background: "var(--accent)" }} />
+              <div className="h-full rounded-full" style={{ width: `${((voiceUsed ?? 0) / VOICE_LIMIT) * 100}%`, background: "var(--accent)" }} />
             </div>
             <p className="mt-2 text-xs text-dim">Up to 4 minutes per note. Resets on the 1st of each month.</p>
           </div>

@@ -95,7 +95,6 @@ export const TODAY_ISO = [
 
 
 export const VOICE_LIMIT = 100;
-export const VOICE_USED = 23;
 
 export function parseDate(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -247,31 +246,3 @@ export const SEED_CONTACTS: Contact[] = [
   },
 ];
 
-// Sample result of a voice note that creates a new contact (what the AI would return).
-export const VOICE_CONTACT_DRAFT = {
-  contact: {
-    firstName: "Rachel", lastName: "Stein", company: "Blackstone", role: "Real Estate Associate", city: "New York",
-    areas: ["Real Estate", "Private Equity"],
-    relationship: "Friend of Joel's cousin",
-    howWeMet: "Joel introduced us at the Stern real estate club mixer.",
-    keyPoints: "Loves tennis · Grew up in Miami · Wants to move into acquisitions · Has a golden retriever named Milo",
-    email: "rachel.stein@blackstone.com", linkedin: "", phone: "(212) 555-0147",
-    nextFollowUp: "Send her the article on Miami multifamily and ask for a coffee in January",
-    followUpDate: "2027-01-10",
-  },
-  first: {
-    date: "2026-12-15",
-    type: "Event / Conference" as InteractionType,
-    place: "NYU Stern, Kaufman Management Center",
-    notes: "Talked about how she got into Blackstone from a smaller shop, the Miami multifamily market and why she wants to move into acquisitions.",
-  },
-};
-
-// Sample result of a voice note added to an existing contact.
-export const VOICE_INTERACTION_DRAFT = {
-  date: "2026-12-15",
-  type: "Lunch" as InteractionType,
-  place: "Joe & The Juice, Bryant Park",
-  notes: "Quick lunch. Talked about interview season and what teams are hiring. Offered to introduce me to someone on their team in January.",
-  keyPointAdded: "Offered an intro to a teammate in January",
-};

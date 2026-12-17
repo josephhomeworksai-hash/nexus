@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  EMPTY_CONTACT, INTERACTION_TYPES, TODAY_ISO, VOICE_CONTACT_DRAFT, fullName, hasContactInfo,
+  EMPTY_CONTACT, INTERACTION_TYPES, TODAY_ISO, fullName, hasContactInfo,
   type Contact, type InteractionType,
 } from "@/lib/data";
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, preparePhoto } from "@/lib/photo";
@@ -15,6 +15,13 @@ import { Avatar, Field, PremiumTag } from "./ui";
 import { VoiceRecorder } from "./voice";
 
 type Draft = Omit<Contact, "id">;
+
+/** What /api/ai/voice-contact returns (see src/app/api/ai/voice-contact/route.ts). */
+type VoiceContactDraft = {
+  contact: Pick<Draft, "firstName" | "lastName" | "company" | "role" | "city" | "areas" | "relationship" | "howWeMet"
+    | "keyPoints" | "email" | "linkedin" | "phone" | "nextFollowUp" | "followUpDate">;
+  first: { date: string; type: InteractionType; place: string; notes: string };
+};
 
 export function ContactForm({ existing, startWithVoice }: { existing?: Contact; startWithVoice?: boolean }) {
   const router = useRouter();
@@ -32,10 +39,17 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setF((p) => ({ ...p, [k]: v }));
 
-  const fillFromVoice = () => {
-    setF((p) => ({ ...p, ...VOICE_CONTACT_DRAFT.contact }));
-    setFirst(VOICE_CONTACT_DRAFT.first);
-    setVerify({ email: true, phone: true });
+  const fillFromVoice = (draft: VoiceContactDraft) => {
+    // Keep anything already typed; the AI only fills fields it heard something for.
+    setF((p) => {
+      const next = { ...p };
+      for (const [k, v] of Object.entries(draft.contact) as [keyof VoiceContactDraft["contact"], string & string[]][]) {
+        if (Array.isArray(v) ? v.length : v) (next as Record<string, unknown>)[k] = v;
+      }
+      return next;
+    });
+    setFirst(draft.first);
+    setVerify({ email: Boolean(draft.contact.email), phone: Boolean(draft.contact.phone) });
     setAiDraft(true);
     setRecording(false);
     setNameError(false);
@@ -211,10 +225,11 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
       </div>
 
       {recording && (
-        <VoiceRecorder
+        <VoiceRecorder<VoiceContactDraft>
           title="New contact from a voice note"
           prompt="Tell us how, when and where you met and what you talked about."
-          onDone={fillFromVoice}
+          endpoint="/api/ai/voice-contact"
+          onResult={fillFromVoice}
           onClose={() => setRecording(false)}
         />
       )}
