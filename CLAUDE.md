@@ -55,7 +55,14 @@ Siguiente, en este orden:
 2. ✅ `@supabase/supabase-js` + `@supabase/ssr` instalados; clientes en `src/lib/supabase/` (client, server, admin).
 3. ✅ Tablas creadas. Pendiente: que las pantallas lean y escriban en Supabase (después del login), cargar los
    8 contactos de ejemplo en la cuenta de Joseph al primer login, y quitar `src/lib/data.ts` como fuente de datos.
-4. Login con Google (Google Cloud Console + Supabase Auth), `/admin` solo para el equipo.
+4. Login con Google. ✅ Configurado (17 dic): Google Cloud proyecto `nexus` (`copper-poet-518005-i4`, en Chrome
+   `authuser=4`), pantalla de consentimiento "Nexus Personal CRM" (Google rechazó "NEXUS" a secas), cliente OAuth
+   "NEXUS web"; en Supabase el proveedor Google activo, Site URL = la URL de Vercel y Redirect URLs para localhost,
+   producción y previews (`https://nexus-*-josephhomeworksai-9089.vercel.app/**`).
+   La app está en modo **Prueba**: solo entran los usuarios de prueba (hoy la cuenta de tareas). Para publicarla Google
+   pide páginas `/privacy` y `/terms` en la marca. Pendiente: código (botón, callback, proteger rutas, `/admin` solo
+   para el equipo), páginas `/privacy` y `/terms`, publicar la app. **Antes de entregar: rotar el Client secret** (se vio
+   en una captura del chat).
 5. Supabase Storage para fotos de contactos (requisito del profesor).
 6. Stripe en modo test (Módulo 3 · 3.2–3.4).
 7. OpenAI: notas de voz, briefing y redactar mail (`OPENAI_API_KEY`).
