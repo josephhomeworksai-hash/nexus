@@ -119,11 +119,12 @@ Servicios externos: **Google OAuth** (login), **Stripe** en modo test (pagos) y 
 ## 7. Modelo de datos
 | Tabla | Campos | Relaciones |
 |---|---|---|
-| **profiles** (el usuario) | id, nombre, email, plan (free / premium), stripe_customer_id, fecha de creación | Un usuario tiene muchos contactos |
-| **contacts** | id, user_id, **nombre (obligatorio)**, apellido, empresa, rol / cargo, **ciudad** (texto libre, ej. "New York"), relación conmigo (texto libre), cómo nos conocimos, puntos clave, email, LinkedIn, teléfono, foto (ruta en Storage), próximo seguimiento, fechas de creación y edición | Pertenece a un usuario; tiene muchas interacciones y muchas áreas |
-| **areas** | id, nombre, user_id (vacío = área de la lista predefinida; con valor = área creada por ese usuario con "Otra") | Un área tiene muchos contactos |
+| **profiles** (el usuario) | id, nombre, email, foto de Google, plan (free / premium), stripe_customer_id, stripe_subscription_id, fecha de renovación, fecha de creación. El usuario solo puede cambiar su nombre; el plan lo cambia el servidor cuando Stripe avisa | Un usuario tiene muchos contactos |
+| **contacts** | id, user_id, **nombre (obligatorio)**, apellido, empresa, rol / cargo, **ciudad** (texto libre, ej. "New York"), relación conmigo (texto libre), cómo nos conocimos, puntos clave, email, LinkedIn, teléfono, foto (ruta en Storage, carpeta privada `contact-photos`), próximo seguimiento (texto) y su fecha, fechas de creación y edición | Pertenece a un usuario; tiene muchas interacciones y muchas áreas |
+| **areas** | id, nombre, grupo (Finance, Tech…), orden, user_id (vacío = área de la lista predefinida; con valor = área creada por ese usuario con "Otra") | Un área tiene muchos contactos |
 | **contact_areas** | contact_id, area_id | Une contactos con áreas (un contacto puede estar en varias) |
 | **interactions** | id, user_id, contact_id, fecha, **tipo** (menú, ver abajo), lugar, de qué hablamos, origen (manual / voz) | Pertenece a un contacto |
+| **ai_usage** | id, user_id, tipo de uso (nota de voz para crear contacto, nota de voz para interacción, briefing, mail), fecha | Cuenta el límite de 100 notas de voz al mes y el uso de AI del panel admin |
 
 **Relación conmigo:** texto libre, sin opciones predefinidas. Cada usuario escribe lo suyo ("amigo", "amigo de un amigo de Joel", "lo conocí en una conferencia de BCG").
 

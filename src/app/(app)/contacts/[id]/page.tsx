@@ -5,9 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { Avatar, Field, Modal, PremiumTag } from "@/components/ui";
-import { VoiceRecorder } from "@/components/voice";
+import { VoiceRecorder, askAi, localToday } from "@/components/voice";
 import {
-  INTERACTION_TYPES, TODAY_ISO, TYPE_ICON, VOICE_INTERACTION_DRAFT, agoLabel, fmtDate, fullName, hasContactInfo,
+  INTERACTION_TYPES, TODAY_ISO, TYPE_ICON, agoLabel, fmtDate, fullName, hasContactInfo,
   sortedInteractions, typeSummary, type Contact, type Interaction, type InteractionType,
 } from "@/lib/data";
 import { useStore } from "@/lib/store";
@@ -26,8 +26,8 @@ export default function ProfilePage() {
   const [draft, setDraft] = useState<NewInteraction>(BLANK);
   const [keyPointAdd, setKeyPointAdd] = useState("");
 
-  const voiceDone = () => {
-    const { keyPointAdded, ...rest } = VOICE_INTERACTION_DRAFT;
+  const voiceDone = (result: VoiceInteractionDraft) => {
+    const { keyPointAdded, ...rest } = result;
     setDraft({ ...rest, source: "voice" });
     setKeyPointAdd(keyPointAdded);
     setPanel("interaction");
@@ -194,10 +194,12 @@ export default function ProfilePage() {
 
       {/* ---------- Panels ---------- */}
       {panel === "voice" && (
-        <VoiceRecorder
+        <VoiceRecorder<VoiceInteractionDraft>
           title={`Voice note about ${c.firstName}`}
           prompt="“We had lunch on Tuesday at…” Say when, where and what you talked about."
-          onDone={voiceDone}
+          endpoint="/api/ai/voice-interaction"
+          fields={{ contactId: c.id }}
+          onResult={voiceDone}
           onClose={() => setPanel(null)}
         />
       )}
@@ -286,20 +288,28 @@ function InfoRow({ icon, value, href, empty }: { icon: string; value: string; hr
   );
 }
 
-/* ---------- Simulated AI: briefing ---------- */
+/* ---------- AI: briefing (OpenAI, from the user's own notes) ---------- */
 
-function useFakeGeneration(ms = 1600) {
-  const [ready, setReady] = useState(false);
+type VoiceInteractionDraft = { date: string; type: InteractionType; place: string; notes: string; keyPointAdded: string };
+type BriefingData = { whoTheyAre: string; whereYouLeftOff: string; goodToRemember: string[]; suggestedNextStep: string };
+type EmailData = { subject: string; body: string };
+
+/** Runs one AI request when the panel opens; `retry` runs it again. */
+function useAi<T>(path: string, contactId: string) {
+  const [state, setState] = useState<{ data?: T; error?: string }>({});
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    const t = setTimeout(() => setReady(true), ms);
-    return () => clearTimeout(t);
-  }, [ms]);
-  return ready;
+    let stop = false;
+    askAi<T>(path, { contactId, today: localToday() }).then((r) => { if (!stop) setState(r); });
+    return () => { stop = true; };
+  }, [path, contactId, attempt]);
+  const retry = () => { setState({}); setAttempt((a) => a + 1); };
+  return { ...state, loading: !state.data && !state.error, retry };
 }
 
 function Generating({ label }: { label: string }) {
   return (
-    <div className="py-4">
+    <div className="py-4" role="status">
       <p className="mb-5 flex items-center gap-2 text-sm text-muted"><Icon name="sparkle" className="text-accent" /> {label}</p>
       <div className="space-y-3">
         <div className="shimmer h-4 w-3/4" /><div className="shimmer h-4 w-full" /><div className="shimmer h-4 w-5/6" /><div className="shimmer h-4 w-2/3" />
@@ -308,31 +318,35 @@ function Generating({ label }: { label: string }) {
   );
 }
 
+function AiError({ message, onRetry, onClose }: { message: string; onRetry: () => void; onClose: () => void }) {
+  return (
+    <div className="py-4">
+      <p className="flex gap-2.5 text-sm text-muted" role="alert"><Icon name="alert" size={16} className="mt-0.5 shrink-0 text-warn" /> {message}</p>
+      <div className="mt-6 flex justify-end gap-2.5">
+        <button className="btn" onClick={onClose}>Close</button>
+        <button className="btn btn-primary" onClick={onRetry}>Try again</button>
+      </div>
+    </div>
+  );
+}
+
 function BriefingModal({ c, onClose }: { c: Contact; onClose: () => void }) {
-  const ready = useFakeGeneration();
-  const timeline = sortedInteractions(c);
-  const last = timeline[0];
-  const points = c.keyPoints.split("·").map((k) => k.trim()).filter(Boolean);
+  const { data, error, loading, retry } = useAi<BriefingData>("/api/ai/briefing", c.id);
   return (
     <Modal title={`Briefing: ${fullName(c)}`} onClose={onClose} wide>
-      {!ready ? <Generating label="Reading your notes and past conversations…" /> : (
+      {loading ? <Generating label="Reading your notes and past conversations…" />
+        : error || !data ? <AiError message={error ?? "Something went wrong."} onRetry={retry} onClose={onClose} />
+        : (
         <div className="space-y-5 text-[15px] leading-relaxed">
-          <Block title="Who they are">
-            {fullName(c)}{c.role || c.company ? ` is ${[c.role, c.company].filter(Boolean).join(" at ")}` : ""}. {c.relationship && `Your connection: ${c.relationship}.`}
-          </Block>
-          <Block title="Where you left off">
-            {last
-              ? <>You last spoke {agoLabel(last.date)} ({last.type.toLowerCase()}{last.place ? `, ${last.place}` : ""}). {last.notes}</>
-              : "You have not logged a conversation yet."}
-            {timeline.length > 1 && <> You have talked {timeline.length} times in total.</>}
-          </Block>
-          {points.length > 0 && (
+          {data.whoTheyAre && <Block title="Who they are">{data.whoTheyAre}</Block>}
+          {data.whereYouLeftOff && <Block title="Where you left off">{data.whereYouLeftOff}</Block>}
+          {data.goodToRemember.length > 0 && (
             <Block title="Good to remember">
-              <ul className="space-y-1.5">{points.slice(0, 4).map((p) => <li key={p} className="flex gap-2.5"><span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />{p}</li>)}</ul>
+              <ul className="space-y-1.5">{data.goodToRemember.map((p) => <li key={p} className="flex gap-2.5"><span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />{p}</li>)}</ul>
             </Block>
           )}
-          <Block title="Suggested next step">{c.nextFollowUp || "Ask what they are working on now and offer something useful in return."}</Block>
-          <p className="border-t border-line pt-4 text-xs text-dim">Generated from your own notes. Sample output — the AI is simulated in this mockup.</p>
+          {data.suggestedNextStep && <Block title="Suggested next step">{data.suggestedNextStep}</Block>}
+          <p className="border-t border-line pt-4 text-xs text-dim">Written by AI from your own notes. Double-check anything important.</p>
         </div>
       )}
     </Modal>
@@ -348,40 +362,37 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-/* ---------- Simulated AI: email draft → open in Gmail ---------- */
+/* ---------- AI: email draft → open in Gmail ---------- */
 
 function EmailModal({ c, onClose }: { c: Contact; onClose: () => void }) {
-  const ready = useFakeGeneration();
-  const last = sortedInteractions(c)[0];
-  const [to, setTo] = useState(c.email);
-  const [subject, setSubject] = useState(last ? `Great seeing you, ${c.firstName}` : `Hello from NYU, ${c.firstName}`);
-  const [body, setBody] = useState(
-    `Hi ${c.firstName},\n\n` +
-      (last
-        ? `Thank you again for the ${last.type.toLowerCase()}${last.place ? ` at ${last.place}` : ""}. I really appreciated your time and what you shared.\n\n`
-        : `It was great meeting you. I enjoyed our conversation and wanted to stay in touch.\n\n`) +
-      (c.nextFollowUp ? `As a next step on my side: ${c.nextFollowUp.charAt(0).toLowerCase()}${c.nextFollowUp.slice(1)}.\n\n` : "") +
-      `Would you be open to catching up again in the coming weeks?\n\nBest,\nAlex`,
-  );
-  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
+  const { data, error, loading, retry } = useAi<EmailData>("/api/ai/email", c.id);
   return (
     <Modal title="Draft a follow-up email" onClose={onClose} wide>
-      {!ready ? <Generating label={`Writing a personal note to ${c.firstName}…`} /> : (
-        <div className="space-y-4">
-          <Field label="To" hint={!to ? "No email saved for this contact. Type one here or add it to the profile." : undefined}>
-            <input className="input" type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="name@company.com" />
-          </Field>
-          <Field label="Subject"><input className="input" value={subject} onChange={(e) => setSubject(e.target.value)} /></Field>
-          <Field label="Message"><textarea className="input" rows={10} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
-          <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-dim">Edit anything. Gmail opens with everything filled in — you press send.</p>
-            <a href={gmail} target="_blank" rel="noreferrer" className="btn btn-primary shrink-0">
-              <Icon name="external" size={15} /> Open in Gmail
-            </a>
-          </div>
-        </div>
-      )}
+      {loading ? <Generating label={`Writing a personal note to ${c.firstName}…`} />
+        : error || !data ? <AiError message={error ?? "Something went wrong."} onRetry={retry} onClose={onClose} />
+        : <EmailEditor c={c} draft={data} />}
     </Modal>
+  );
+}
+
+function EmailEditor({ c, draft }: { c: Contact; draft: EmailData }) {
+  const [to, setTo] = useState(c.email);
+  const [subject, setSubject] = useState(draft.subject);
+  const [body, setBody] = useState(draft.body);
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return (
+    <div className="space-y-4">
+      <Field label="To" hint={!to ? "No email saved for this contact. Type one here or add it to the profile." : undefined}>
+        <input className="input" type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="name@company.com" />
+      </Field>
+      <Field label="Subject"><input className="input" value={subject} onChange={(e) => setSubject(e.target.value)} /></Field>
+      <Field label="Message"><textarea className="input" rows={10} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
+      <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-dim">Written by AI from your notes. Edit anything — Gmail opens with it filled in and you press send.</p>
+        <a href={gmail} target="_blank" rel="noreferrer" className="btn btn-primary shrink-0">
+          <Icon name="external" size={15} /> Open in Gmail
+        </a>
+      </div>
+    </div>
   );
 }

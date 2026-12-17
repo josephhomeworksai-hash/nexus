@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { GoogleG, Icon } from "@/components/icons";
+import { GoogleButton } from "@/components/google-button";
+import { Icon } from "@/components/icons";
 
 const FREE = [
   "Unlimited contacts with photo",
@@ -44,7 +45,7 @@ export default function Pricing() {
           <h2 className="text-lg font-semibold">Free</h2>
           <p className="mt-4"><span className="text-5xl font-semibold tracking-tight">$0</span></p>
           <p className="mt-1 text-sm text-dim">Forever</p>
-          <Link href="/contacts" className="btn btn-google mt-7 w-full"><GoogleG size={16} /> Continue with Google</Link>
+          <GoogleButton className="btn btn-google mt-7 w-full" iconSize={16} />
           <ul className="mt-7 space-y-3 text-sm">
             {FREE.map((f) => (
               <li key={f} className="flex gap-2.5 text-muted"><Icon name="check" size={16} className="mt-0.5 shrink-0 text-ok" /> {f}</li>
