@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/ui";
@@ -11,13 +11,16 @@ import { useStore } from "@/lib/store";
 export default function Portfolio() {
   const { contacts, plan, openUpgrade } = useStore();
   const router = useRouter();
+  const params = useSearchParams();
   const [q, setQ] = useState("");
-  const [company, setCompany] = useState("");
-  const [area, setArea] = useState("");
+  const [company, setCompany] = useState(params.get("company") ?? "");
+  const [area, setArea] = useState(params.get("area") ?? "");
+  const [city, setCity] = useState(params.get("city") ?? "");
   const [missingOnly, setMissingOnly] = useState(false);
 
   const companies = useMemo(() => [...new Set(contacts.map((c) => c.company).filter(Boolean))].sort(), [contacts]);
   const areas = useMemo(() => [...new Set(contacts.flatMap((c) => c.areas))].sort(), [contacts]);
+  const cities = useMemo(() => [...new Set(contacts.map((c) => c.city).filter(Boolean))].sort(), [contacts]);
   const missingCount = contacts.filter((c) => !hasContactInfo(c)).length;
 
   const list = useMemo(() => {
@@ -25,16 +28,17 @@ export default function Portfolio() {
     return contacts
       .filter((c) => !company || c.company === company)
       .filter((c) => !area || c.areas.includes(area))
+      .filter((c) => !city || c.city === city)
       .filter((c) => !missingOnly || !hasContactInfo(c))
       .filter((c) => {
         if (!needle) return true;
-        const hay = [fullName(c), c.company, c.role, c.relationship, c.howWeMet, c.keyPoints, ...c.areas, ...c.interactions.map((i) => i.notes)]
+        const hay = [fullName(c), c.company, c.role, c.city, c.relationship, c.howWeMet, c.keyPoints, ...c.areas, ...c.interactions.map((i) => i.notes)]
           .join(" ")
           .toLowerCase();
         return hay.includes(needle);
       })
       .sort((a, b) => ((lastInteraction(a)?.date ?? "") < (lastInteraction(b)?.date ?? "") ? 1 : -1));
-  }, [contacts, q, company, area, missingOnly]);
+  }, [contacts, q, company, area, city, missingOnly]);
 
   const voice = () => (plan === "premium" ? router.push("/contacts/new?voice=1") : openUpgrade());
 
@@ -50,7 +54,7 @@ export default function Portfolio() {
     );
   }
 
-  const filtering = q || company || area || missingOnly;
+  const filtering = q || company || area || city || missingOnly;
 
   return (
     <div className="fade-up">
@@ -58,15 +62,15 @@ export default function Portfolio() {
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Your portfolio</h1>
           <p className="mt-1.5 text-muted">
-            {contacts.length} people · {companies.length} companies · {areas.length} areas
+            {contacts.length} people · {companies.length} companies · {cities.length} cities · {areas.length} areas
           </p>
         </div>
         <Link href="/contacts/new" className="btn btn-primary sm:hidden"><Icon name="plus" size={16} /> Add contact</Link>
       </div>
 
       {/* Search + filters */}
-      <div className="mt-7 grid gap-3 md:grid-cols-[1fr_200px_200px]">
-        <div className="relative">
+      <div className="mt-7 grid gap-3 sm:grid-cols-3 lg:grid-cols-[1fr_190px_190px_170px]">
+        <div className="relative sm:col-span-3 lg:col-span-1">
           <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-dim" />
           <input
             className="input !pl-10"
@@ -84,6 +88,10 @@ export default function Portfolio() {
           <option value="">All areas</option>
           {areas.map((a) => <option key={a}>{a}</option>)}
         </select>
+        <select className="input" value={city} onChange={(e) => setCity(e.target.value)} aria-label="Filter by city">
+          <option value="">All cities</option>
+          {cities.map((c) => <option key={c}>{c}</option>)}
+        </select>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
@@ -98,7 +106,7 @@ export default function Portfolio() {
         {filtering && (
           <>
             <span className="text-dim">{list.length} {list.length === 1 ? "result" : "results"}</span>
-            <button className="text-accent hover:underline" onClick={() => { setQ(""); setCompany(""); setArea(""); setMissingOnly(false); }}>
+            <button className="text-accent hover:underline" onClick={() => { setQ(""); setCompany(""); setArea(""); setCity(""); setMissingOnly(false); router.replace("/contacts"); }}>
               Clear filters
             </button>
           </>
@@ -149,6 +157,7 @@ function ContactCard({ c }: { c: Contact }) {
           <p className="truncate text-sm text-muted">
             {[c.role, c.company].filter(Boolean).join(" · ") || <span className="text-dim">No company yet</span>}
           </p>
+          {c.city && <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-dim"><Icon name="pin" size={12} /> {c.city}</p>}
         </div>
       </div>
       <div className="mt-4 flex min-h-6 flex-wrap gap-1.5">

@@ -71,6 +71,7 @@ export default function ProfilePage() {
             <div>
               <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{name}</h1>
               <p className="mt-1 text-muted">{[c.role, c.company].filter(Boolean).join(" · ") || "No company yet"}</p>
+              {c.city && <p className="mt-1 flex items-center gap-1.5 text-sm text-dim"><Icon name="pin" size={14} /> {c.city}</p>}
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {c.areas.map((a) => <span key={a} className="chip">{a}</span>)}
               </div>

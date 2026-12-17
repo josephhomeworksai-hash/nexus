@@ -32,20 +32,22 @@ export const TYPE_ICON: Record<InteractionType, string> = {
   Other: "dots",
 };
 
-export const AREAS = [
-  "Finance", "Investment Banking", "Private Equity", "Venture Capital", "Hedge Funds", "Asset Management",
-  "Equities", "Fixed Income", "Trading", "Commercial Banking", "Private Banking / Wealth Management",
-  "Insurance", "Fintech", "Accounting", "Audit", "Tax", "Consulting", "Strategy Consulting", "Real Estate",
-  "Construction", "Architecture", "Engineering", "Technology", "Software", "Artificial Intelligence",
-  "Cybersecurity", "Data / Analytics", "Product Management", "Design", "Startups / Entrepreneurship",
-  "Marketing", "Advertising", "Sales", "Communications / PR", "Media & Journalism", "Entertainment", "Sports",
-  "Law / Legal", "Government / Public Sector", "Politics", "Diplomacy / International Relations",
-  "Nonprofit / NGO", "Education", "Academia / Research", "Healthcare / Medicine", "Pharmaceuticals", "Biotech",
-  "Psychology", "Retail", "Consumer Goods", "Fashion", "Luxury", "Hospitality & Tourism",
-  "Restaurants / Food & Beverage", "Airlines / Transportation", "Logistics", "Manufacturing", "Automotive",
-  "Energy", "Oil & Gas", "Mining", "Agriculture", "Environment / Sustainability", "Telecommunications",
-  "Human Resources", "Operations", "Community / Religious Organizations",
+// Predefined areas, grouped so the picker can show the whole list in order.
+// "Other" is not a stored area: it lets the user write their own (saved per user).
+export const AREA_GROUPS: { group: string; areas: string[] }[] = [
+  { group: "Finance", areas: ["Finance", "Investment Banking", "Private Equity", "Private Credit", "Venture Capital", "Hedge Funds", "Asset Management", "Family Office", "Equities", "Fixed Income", "Trading", "Commercial Banking", "Private Banking / Wealth Management", "Insurance", "Fintech", "Crypto / Blockchain", "Corporate Development", "Investor Relations", "Accounting", "Audit", "Tax"] },
+  { group: "Consulting & Strategy", areas: ["Consulting", "Strategy Consulting"] },
+  { group: "Tech", areas: ["Technology", "Software", "Artificial Intelligence", "Cybersecurity", "Data / Analytics", "Product Management", "Design", "Startups / Entrepreneurship", "Gaming", "E-commerce", "Telecommunications"] },
+  { group: "Real Estate & Build", areas: ["Real Estate", "Construction", "Architecture", "Engineering", "Infrastructure"] },
+  { group: "Media & Creative", areas: ["Marketing", "Advertising", "Communications / PR", "Media & Journalism", "Entertainment", "Film & TV", "Music", "Art & Culture", "Sports"] },
+  { group: "Consumer", areas: ["Retail", "Consumer Goods", "Fashion", "Luxury", "Beauty & Cosmetics", "Wellness & Fitness", "Hospitality & Tourism", "Restaurants / Food & Beverage"] },
+  { group: "Industry & Energy", areas: ["Manufacturing", "Automotive", "Aerospace & Defense", "Airlines / Transportation", "Logistics", "Supply Chain", "Shipping / Maritime", "Energy", "Oil & Gas", "Mining", "Agriculture", "Environment / Sustainability"] },
+  { group: "Health & Science", areas: ["Healthcare / Medicine", "Public Health", "Pharmaceuticals", "Biotech", "Psychology"] },
+  { group: "Public & Social", areas: ["Law / Legal", "Government / Public Sector", "Politics", "Diplomacy / International Relations", "Military / Veterans", "Nonprofit / NGO", "Education", "Academia / Research", "Student Organizations", "Community / Religious Organizations"] },
+  { group: "People & Ops", areas: ["Sales", "Human Resources", "Recruiting / Staffing", "Operations"] },
 ];
+
+export const AREAS = AREA_GROUPS.flatMap((g) => g.areas);
 
 export interface Interaction {
   id: string;
@@ -62,6 +64,7 @@ export interface Contact {
   lastName: string;
   company: string;
   role: string;
+  city: string;
   areas: string[];
   relationship: string;
   howWeMet: string;
@@ -76,7 +79,7 @@ export interface Contact {
 }
 
 export const EMPTY_CONTACT: Omit<Contact, "id"> = {
-  firstName: "", lastName: "", company: "", role: "", areas: [], relationship: "", howWeMet: "",
+  firstName: "", lastName: "", company: "", role: "", city: "", areas: [], relationship: "", howWeMet: "",
   keyPoints: "", email: "", linkedin: "", phone: "", photo: "", nextFollowUp: "", followUpDate: "",
   interactions: [],
 };
@@ -130,7 +133,7 @@ export function typeSummary(c: Contact) {
 export const SEED_CONTACTS: Contact[] = [
   {
     id: "daniel-katz",
-    firstName: "Daniel", lastName: "Katz", company: "Goldman Sachs", role: "Equities Analyst",
+    firstName: "Daniel", lastName: "Katz", company: "Goldman Sachs", role: "Equities Analyst", city: "New York",
     areas: ["Finance", "Equities", "Trading"],
     relationship: "Met at a Goldman Sachs networking night",
     howWeMet: "Goldman Sachs campus recruiting night at NYU Stern. He was on the Equities panel and stayed after to answer questions.",
@@ -145,7 +148,7 @@ export const SEED_CONTACTS: Contact[] = [
   },
   {
     id: "sarah-levy",
-    firstName: "Sarah", lastName: "Levy", company: "BCG", role: "Consultant",
+    firstName: "Sarah", lastName: "Levy", company: "BCG", role: "Consultant", city: "Boston",
     areas: ["Consulting", "Strategy Consulting"],
     relationship: "Friend of my cousin Rebecca",
     howWeMet: "Rebecca introduced us over text when I said I was curious about consulting.",
@@ -159,7 +162,7 @@ export const SEED_CONTACTS: Contact[] = [
   },
   {
     id: "michael-torres",
-    firstName: "Michael", lastName: "Torres", company: "Related Companies", role: "Development Associate",
+    firstName: "Michael", lastName: "Torres", company: "Related Companies", role: "Development Associate", city: "New York",
     areas: ["Real Estate", "Finance", "Construction"],
     relationship: "Family friend — his dad knows my dad",
     howWeMet: "Family dinner in Miami. He had just moved to New York for the Related job.",
@@ -174,7 +177,7 @@ export const SEED_CONTACTS: Contact[] = [
   },
   {
     id: "priya-shah",
-    firstName: "Priya", lastName: "Shah", company: "Sequoia Capital", role: "Investor",
+    firstName: "Priya", lastName: "Shah", company: "Sequoia Capital", role: "Investor", city: "San Francisco",
     areas: ["Venture Capital", "Startups / Entrepreneurship", "Technology"],
     relationship: "Speaker at the Stern entrepreneurship conference",
     howWeMet: "She gave the keynote and I asked a question about fintech in LatAm.",
@@ -187,7 +190,7 @@ export const SEED_CONTACTS: Contact[] = [
   },
   {
     id: "james-oconnor",
-    firstName: "James", lastName: "O'Connor", company: "", role: "",
+    firstName: "James", lastName: "O'Connor", company: "", role: "", city: "Greenwich",
     areas: ["Hedge Funds"],
     relationship: "Sat next to him at a wedding",
     howWeMet: "Same table at Jonathan's wedding in Boston.",
@@ -200,7 +203,7 @@ export const SEED_CONTACTS: Contact[] = [
   },
   {
     id: "emily-chen",
-    firstName: "Emily", lastName: "Chen", company: "McKinsey & Company", role: "Business Analyst",
+    firstName: "Emily", lastName: "Chen", company: "McKinsey & Company", role: "Business Analyst", city: "New York",
     areas: ["Consulting", "Strategy Consulting", "Healthcare / Medicine"],
     relationship: "Stern alum, two years ahead of me",
     howWeMet: "Stern alumni coffee chat program matched us.",
@@ -214,7 +217,7 @@ export const SEED_CONTACTS: Contact[] = [
   },
   {
     id: "david-benaim",
-    firstName: "David", lastName: "Benaim", company: "J.P. Morgan", role: "Investment Banking Associate",
+    firstName: "David", lastName: "Benaim", company: "J.P. Morgan", role: "Investment Banking Associate", city: "New York",
     areas: ["Investment Banking", "Finance"],
     relationship: "Friend of a friend of Joel",
     howWeMet: "Joel brought him to a Shabbat dinner.",
@@ -227,7 +230,7 @@ export const SEED_CONTACTS: Contact[] = [
   },
   {
     id: "laura-mendes",
-    firstName: "Laura", lastName: "Mendes", company: "Stripe", role: "Product Manager",
+    firstName: "Laura", lastName: "Mendes", company: "Stripe", role: "Product Manager", city: "San Francisco",
     areas: ["Technology", "Fintech", "Product Management"],
     relationship: "Guest lecturer in my AI product class",
     howWeMet: "She came to class to talk about building payment products.",
@@ -243,7 +246,7 @@ export const SEED_CONTACTS: Contact[] = [
 // Sample result of a voice note that creates a new contact (what the AI would return).
 export const VOICE_CONTACT_DRAFT = {
   contact: {
-    firstName: "Rachel", lastName: "Stein", company: "Blackstone", role: "Real Estate Associate",
+    firstName: "Rachel", lastName: "Stein", company: "Blackstone", role: "Real Estate Associate", city: "New York",
     areas: ["Real Estate", "Private Equity"],
     relationship: "Friend of Joel's cousin",
     howWeMet: "Joel introduced us at the Stern real estate club mixer.",

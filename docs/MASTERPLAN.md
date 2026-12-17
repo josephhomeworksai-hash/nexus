@@ -44,7 +44,7 @@ Servicios externos: **Google OAuth** (login), **Stripe** en modo test (pagos) y 
 |---|---|
 | Visitante | Ver la landing y la página de precios. Entrar con Google. |
 | Usuario Free | Crear, editar y borrar contactos (con foto), filtrar y buscar, registrar interacciones a mano. |
-| Usuario Premium | Todo lo de Free, más las funciones de AI: notas de voz, briefing y redactar mail. |
+| Usuario Premium | Todo lo de Free, más las funciones de AI (notas de voz, briefing y redactar mail) y el dashboard de Insights. |
 | Admin (el equipo) | Ver usuarios, suscripciones y uso (se define en el bloque 10). |
 
 ## 3. Funcionalidades del MVP
@@ -59,8 +59,9 @@ Servicios externos: **Google OAuth** (login), **Stripe** en modo test (pagos) y 
 | 7 | Premium con Stripe (modo test) | Así gana dinero el negocio | Pago con una tarjeta de prueba de Stripe y se desbloquean las funciones de AI |
 | 8 | Redactar mail con AI → Abrir en Gmail (Premium) | Hacer seguimiento personalizado sin esfuerzo | La AI escribe un borrador con las notas de esa persona, lo edito y se abre en Gmail con destinatario, asunto y texto puestos |
 | 9 | Briefing antes de una reunión (Premium) | Llegar preparado | Un botón genera un resumen corto de la persona y de nuestras conversaciones anteriores |
+| 10 | **Insights del portafolio** (Premium) | Ver su red de un vistazo: dónde conoce gente y qué relaciones se enfrían | En `/insights` veo cuántos contactos tengo por área, empresa y ciudad, conversaciones por mes y por tipo, qué tan reciente es cada relación, quién se está enfriando (+30 días) y los próximos follow-ups. Todo se calcula con mis propios contactos, sin AI. Al tocar un área, empresa o ciudad se abre el portafolio filtrado. En Free se ve bloqueado con botón de Upgrade |
 
-**Orden de construcción (aprobado):** 1 → 2 → 3 → 4 → 7 → 6 → 5 → 8 → 9.
+**Orden de construcción (aprobado):** 1 → 2 → 3 → 4 → 7 → 6 → 5 → 8 → 9 → 10.
 
 ### Reglas de las notas de voz (las dos versiones)
 - **Cómo funciona:** el navegador graba el audio → la app lo manda a OpenAI para transcribirlo (funciona en español, en inglés y mezclando los dos) → el texto pasa a un modelo de lenguaje que lo ordena en los campos del contacto (respuesta en JSON) → la app muestra el formulario ya lleno → yo reviso, corrijo y apruebo → se guarda.
@@ -77,7 +78,7 @@ Servicios externos: **Google OAuth** (login), **Stripe** en modo test (pagos) y 
 ## 4. Funcionalidades futuras (fuera del MVP)
 - Escanear tarjetas de presentación con la cámara (la AI lee la foto y crea el contacto).
 - Importar contactos desde CSV.
-- Insights del portafolio ("conoces mucha gente en finanzas pero nadie en tech", relaciones que se están enfriando).
+- Insights con AI sobre el portafolio ("conoces mucha gente en finanzas pero nadie en tech"). Las estadísticas sin AI ya están en el MVP (funcionalidad 10).
 - Sugerencias de introducciones ("mi amigo quiere entrar a consulting", y la AI sugiere a quién contactar).
 - Preguntas en lenguaje natural sobre la red ("¿con quién no hablo hace 6 meses?").
 - Enviar mails desde la cuenta real de Gmail con la Gmail API.
@@ -111,6 +112,7 @@ Servicios externos: **Google OAuth** (login), **Stripe** en modo test (pagos) y 
 | Privada | `/contacts` | El portafolio: lista con filtros (empresa, área), búsqueda y marca en los contactos sin medio de contacto |
 | Privada | `/contacts/new` | Agregar contacto: formulario para escribir + botón de micrófono (Premium) que lo llena solo |
 | Privada | `/contacts/[id]` | Perfil: datos, puntos clave, aviso si no hay medio de contacto, **línea de tiempo de interacciones**, botón "Agregar interacción" (escribir o micrófono) y botones de AI (briefing, redactar mail) |
+| Privada | `/insights` | Dashboard de estadísticas del portafolio (Premium; en Free se ve bloqueado) |
 | Privada | `/settings` | Cuenta, plan, cancelar suscripción y borrar cuenta |
 | Admin | `/admin` | Panel del equipo (bloque 10) |
 
@@ -118,7 +120,7 @@ Servicios externos: **Google OAuth** (login), **Stripe** en modo test (pagos) y 
 | Tabla | Campos | Relaciones |
 |---|---|---|
 | **profiles** (el usuario) | id, nombre, email, plan (free / premium), stripe_customer_id, fecha de creación | Un usuario tiene muchos contactos |
-| **contacts** | id, user_id, **nombre (obligatorio)**, apellido, empresa, rol / cargo, relación conmigo (texto libre), cómo nos conocimos, puntos clave, email, LinkedIn, teléfono, foto (ruta en Storage), próximo seguimiento, fechas de creación y edición | Pertenece a un usuario; tiene muchas interacciones y muchas áreas |
+| **contacts** | id, user_id, **nombre (obligatorio)**, apellido, empresa, rol / cargo, **ciudad** (texto libre, ej. "New York"), relación conmigo (texto libre), cómo nos conocimos, puntos clave, email, LinkedIn, teléfono, foto (ruta en Storage), próximo seguimiento, fechas de creación y edición | Pertenece a un usuario; tiene muchas interacciones y muchas áreas |
 | **areas** | id, nombre, user_id (vacío = área de la lista predefinida; con valor = área creada por ese usuario con "Otra") | Un área tiene muchos contactos |
 | **contact_areas** | contact_id, area_id | Une contactos con áreas (un contacto puede estar en varias) |
 | **interactions** | id, user_id, contact_id, fecha, **tipo** (menú, ver abajo), lugar, de qué hablamos, origen (manual / voz) | Pertenece a un contacto |
@@ -129,8 +131,20 @@ Servicios externos: **Google OAuth** (login), **Stripe** en modo test (pagos) y 
 
 **Quién ve y edita qué:** cada fila tiene el `user_id` de su dueño y **Row Level Security** de Supabase hace que la base de datos solo le muestre a cada usuario sus propias filas. Las áreas predefinidas las ve todo el mundo pero nadie las edita; las áreas creadas con "Otra" solo las ve quien las creó. El admin ve datos agregados (bloque 10).
 
-### Lista de áreas predefinidas (en inglés, como las ve el usuario)
-Finance · Investment Banking · Private Equity · Venture Capital · Hedge Funds · Asset Management · Equities · Fixed Income · Trading · Commercial Banking · Private Banking / Wealth Management · Insurance · Fintech · Accounting · Audit · Tax · Consulting · Strategy Consulting · Real Estate · Construction · Architecture · Engineering · Technology · Software · Artificial Intelligence · Cybersecurity · Data / Analytics · Product Management · Design · Startups / Entrepreneurship · Marketing · Advertising · Sales · Communications / PR · Media & Journalism · Entertainment · Sports · Law / Legal · Government / Public Sector · Politics · Diplomacy / International Relations · Nonprofit / NGO · Education · Academia / Research · Healthcare / Medicine · Pharmaceuticals · Biotech · Psychology · Retail · Consumer Goods · Fashion · Luxury · Hospitality & Tourism · Restaurants / Food & Beverage · Airlines / Transportation · Logistics · Manufacturing · Automotive · Energy · Oil & Gas · Mining · Agriculture · Environment / Sustainability · Telecommunications · Human Resources · Operations · Community / Religious Organizations · **Other** (el usuario escribe el nombre y queda guardada como área propia para usarla de nuevo)
+### Lista de áreas predefinidas (en inglés, como las ve el usuario, agrupadas)
+Al tocar el campo de áreas se abre la lista completa por grupos; escribir la filtra.
+
+- **Finance:** Finance · Investment Banking · Private Equity · Private Credit · Venture Capital · Hedge Funds · Asset Management · Family Office · Equities · Fixed Income · Trading · Commercial Banking · Private Banking / Wealth Management · Insurance · Fintech · Crypto / Blockchain · Corporate Development · Investor Relations · Accounting · Audit · Tax
+- **Consulting & Strategy:** Consulting · Strategy Consulting
+- **Tech:** Technology · Software · Artificial Intelligence · Cybersecurity · Data / Analytics · Product Management · Design · Startups / Entrepreneurship · Gaming · E-commerce · Telecommunications
+- **Real Estate & Build:** Real Estate · Construction · Architecture · Engineering · Infrastructure
+- **Media & Creative:** Marketing · Advertising · Communications / PR · Media & Journalism · Entertainment · Film & TV · Music · Art & Culture · Sports
+- **Consumer:** Retail · Consumer Goods · Fashion · Luxury · Beauty & Cosmetics · Wellness & Fitness · Hospitality & Tourism · Restaurants / Food & Beverage
+- **Industry & Energy:** Manufacturing · Automotive · Aerospace & Defense · Airlines / Transportation · Logistics · Supply Chain · Shipping / Maritime · Energy · Oil & Gas · Mining · Agriculture · Environment / Sustainability
+- **Health & Science:** Healthcare / Medicine · Public Health · Pharmaceuticals · Biotech · Psychology
+- **Public & Social:** Law / Legal · Government / Public Sector · Politics · Diplomacy / International Relations · Military / Veterans · Nonprofit / NGO · Education · Academia / Research · Student Organizations · Community / Religious Organizations
+- **People & Ops:** Sales · Human Resources · Recruiting / Staffing · Operations
+- **Other** (siempre visible al final de la lista): el usuario escribe el nombre y queda guardada como área propia ("Your areas") para usarla de nuevo.
 
 ## 8. Autenticación
 **Obligatorio por la tarea:** login con Google (Google OAuth) a través de Supabase. No es que el usuario se loguee cada vez: la sesión queda abierta en su navegador y solo vuelve a apretar "Entrar con Google" si cierra sesión o cambia de dispositivo, y en ese caso es un clic.
@@ -141,7 +155,7 @@ Finance · Investment Banking · Private Equity · Venture Capital · Hedge Fund
 | Plan | Precio | Incluye |
 |---|---|---|
 | Free | $0 | Contactos ilimitados con foto, áreas, filtros y búsqueda, interacciones escritas a mano, línea de tiempo |
-| Premium | **$4.99/mes o $39/año** | Todo lo de Free + notas de voz (crear contacto y agregar a un perfil), briefing antes de una reunión, redactar mail con AI |
+| Premium | **$4.99/mes o $39/año** | Todo lo de Free + notas de voz (crear contacto y agregar a un perfil), briefing antes de una reunión, redactar mail con AI, dashboard de Insights |
 - **Sin prueba gratis.**
 - Pagos con **Stripe Checkout en modo test** (no se cobra dinero real). Stripe manda los recibos. En modo test no se calculan impuestos.
 
@@ -212,6 +226,6 @@ Ruta `/admin`, solo accesible para los emails del equipo.
 | Borrar algo sin querer | Confirmación antes de borrar un contacto o la cuenta |
 
 ## 19. Roadmap por fases
-- **Fase 1 (MVP publicable):** las 9 funcionalidades del bloque 3, desplegadas en Vercel en una URL pública.
+- **Fase 1 (MVP publicable):** las 10 funcionalidades del bloque 3, desplegadas en Vercel en una URL pública.
 - **Fase 2:** escanear tarjetas de presentación, importar CSV, insights del portafolio, sugerencias de introducciones, recordatorios de seguimiento por email.
 - **Fase 3:** enviar mails desde Gmail con la Gmail API, login con email y contraseña, preguntas en lenguaje natural sobre la red, modo claro, app móvil.

@@ -15,6 +15,7 @@ const PREMIUM = [
   "Voice notes: create a contact by talking",
   "Voice notes: add a conversation to any profile",
   "Briefing before a meeting",
+  "Portfolio insights: who you know by area, company and city",
   "AI email drafts that open in Gmail",
 ];
 

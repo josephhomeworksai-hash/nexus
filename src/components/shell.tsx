@@ -44,8 +44,9 @@ export function PublicShell({ children }: { children: ReactNode }) {
 
 const NAV = [
   { href: "/contacts", label: "Portfolio", icon: "users" },
-  { href: "/settings", label: "Settings", icon: "shield" },
-  { href: "/admin", label: "Admin", icon: "chart" },
+  { href: "/insights", label: "Insights", icon: "chart" },
+  { href: "/settings", label: "Settings", icon: "gear" },
+  { href: "/admin", label: "Admin", icon: "shield" },
 ];
 
 function TopNav() {
@@ -153,7 +154,7 @@ function UpgradeModal() {
 
   return (
     <Modal title="Upgrade to Premium" onClose={closeUpgrade}>
-      <p className="text-sm text-muted">Unlock voice notes, meeting briefings and AI email drafts.</p>
+      <p className="text-sm text-muted">Unlock voice notes, meeting briefings, AI email drafts and portfolio insights.</p>
       <div className="mt-5 grid grid-cols-2 gap-3">
         {([
           ["monthly", "$4.99", "per month"],

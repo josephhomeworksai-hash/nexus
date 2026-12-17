@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  AREAS, EMPTY_CONTACT, INTERACTION_TYPES, TODAY_ISO, VOICE_CONTACT_DRAFT, fullName, hasContactInfo,
+  EMPTY_CONTACT, INTERACTION_TYPES, TODAY_ISO, VOICE_CONTACT_DRAFT, fullName, hasContactInfo,
   type Contact, type InteractionType,
 } from "@/lib/data";
 import { useStore } from "@/lib/store";
+import { AreaPicker } from "./area-picker";
 import { Icon } from "./icons";
 import { Avatar, Field, PremiumTag } from "./ui";
 import { VoiceRecorder } from "./voice";
@@ -16,7 +17,7 @@ type Draft = Omit<Contact, "id">;
 
 export function ContactForm({ existing, startWithVoice }: { existing?: Contact; startWithVoice?: boolean }) {
   const router = useRouter();
-  const { plan, openUpgrade, addContact, updateContact, customAreas, addCustomArea, showToast } = useStore();
+  const { plan, openUpgrade, addContact, updateContact, showToast } = useStore();
   const editing = Boolean(existing);
 
   const [f, setF] = useState<Draft>(existing ? { ...existing } : { ...EMPTY_CONTACT });
@@ -25,8 +26,7 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
   const [aiDraft, setAiDraft] = useState(false);
   const [verify, setVerify] = useState({ email: false, phone: false });
   const [nameError, setNameError] = useState(false);
-  const [areaQuery, setAreaQuery] = useState("");
-  const [photoError, setPhotoError] = useState("");
+    const [photoError, setPhotoError] = useState("");
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setF((p) => ({ ...p, [k]: v }));
 
@@ -37,18 +37,6 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
     setAiDraft(true);
     setRecording(false);
     setNameError(false);
-  };
-
-  const allAreas = [...AREAS, ...customAreas];
-  const query = areaQuery.trim();
-  const matches = query
-    ? allAreas.filter((a) => a.toLowerCase().includes(query.toLowerCase()) && !f.areas.includes(a)).slice(0, 7)
-    : [];
-  const exact = allAreas.some((a) => a.toLowerCase() === query.toLowerCase());
-
-  const addArea = (a: string) => {
-    if (!f.areas.includes(a)) set("areas", [...f.areas, a]);
-    setAreaQuery("");
   };
 
   const onPhoto = (file?: File) => {
@@ -143,39 +131,13 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
           <Field label="Last name"><input className="input" value={f.lastName} onChange={(e) => set("lastName", e.target.value)} placeholder="Katz" /></Field>
           <Field label="Company"><input className="input" value={f.company} onChange={(e) => set("company", e.target.value)} placeholder="Goldman Sachs" /></Field>
           <Field label="Role"><input className="input" value={f.role} onChange={(e) => set("role", e.target.value)} placeholder="Equities Analyst" /></Field>
+          <Field label="City"><input className="input" value={f.city} onChange={(e) => set("city", e.target.value)} placeholder="New York" /></Field>
         </div>
 
         {/* Areas */}
         <div>
           <span className="label">Areas <span className="text-dim">· pick as many as apply</span></span>
-          {f.areas.length > 0 && (
-            <div className="mb-2.5 flex flex-wrap gap-1.5">
-              {f.areas.map((a) => (
-                <button key={a} type="button" className="chip cursor-pointer" onClick={() => set("areas", f.areas.filter((x) => x !== a))} aria-label={`Remove ${a}`}>
-                  {a} <Icon name="x" size={11} />
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="relative">
-            <input className="input" value={areaQuery} onChange={(e) => setAreaQuery(e.target.value)} placeholder="Type to find an area: Finance, Consulting, Real Estate…" />
-            {query && (
-              <div className="pop absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-xl border border-line2 bg-surface2 shadow-2xl">
-                {matches.map((a) => (
-                  <button key={a} type="button" className="block w-full px-3.5 py-2.5 text-left text-sm hover:bg-white/[0.06]" onClick={() => addArea(a)}>{a}</button>
-                ))}
-                {!exact && (
-                  <button
-                    type="button"
-                    className="flex w-full items-center gap-2 border-t border-line px-3.5 py-2.5 text-left text-sm text-accent hover:bg-white/[0.06]"
-                    onClick={() => { addCustomArea(query); addArea(query); }}
-                  >
-                    <Icon name="plus" size={14} /> Other: add “{query}” as your own area
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+          <AreaPicker value={f.areas} onChange={(areas) => set("areas", areas)} />
         </div>
 
         <Field label="Relationship to me" hint="In your own words: “friend”, “friend of a friend of Joel”, “met at a BCG conference”.">

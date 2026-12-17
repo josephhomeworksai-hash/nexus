@@ -15,6 +15,7 @@ const FEATURES = [
   { icon: "clock", title: "A timeline for everyone", text: "Every coffee, call and lunch in order. See the last time you spoke and how often." },
   { icon: "briefcase", title: "Walk in prepared", text: "One tap gives you a short briefing on the person and your past conversations.", premium: true },
   { icon: "mail", title: "Follow up without effort", text: "AI drafts a personal email from your notes and opens it in Gmail, ready to send.", premium: true },
+  { icon: "chart", title: "See your network at a glance", text: "How many people you know in Private Equity, at BCG or in New York, how active you are and who is going cold.", premium: true, wide: true },
 ];
 
 export default function Landing() {
@@ -129,7 +130,7 @@ export default function Landing() {
         <p className="mx-auto mt-4 max-w-xl text-center text-muted">Made for business students and young professionals building a network from zero.</p>
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
-            <div key={f.title} className="card card-hover p-6">
+            <div key={f.title} className={`card card-hover p-6 ${f.wide ? "sm:col-span-2 lg:col-span-3" : ""}`}>
               <div className="flex items-center justify-between">
                 <Icon name={f.icon} size={22} className="text-accent" />
                 {f.premium && <span className="chip !h-5 !text-[10.5px] uppercase tracking-wide">Premium</span>}

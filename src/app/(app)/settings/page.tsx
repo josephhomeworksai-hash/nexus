@@ -68,7 +68,7 @@ export default function Settings() {
           </div>
         ) : (
           <ul className="mt-6 grid gap-2.5 border-t border-line pt-5 text-sm text-muted sm:grid-cols-2">
-            {["Voice notes: create contacts by talking", "Voice notes on any profile", "Briefing before a meeting", "AI email drafts → Gmail"].map((f) => (
+            {["Voice notes: create contacts by talking", "Voice notes on any profile", "Briefing before a meeting", "AI email drafts → Gmail", "Portfolio insights dashboard"].map((f) => (
               <li key={f} className="flex gap-2"><Icon name="lock" size={14} className="mt-0.5 shrink-0 text-dim" /> {f}</li>
             ))}
           </ul>
