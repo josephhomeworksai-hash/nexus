@@ -21,8 +21,12 @@ Convención de nombres: `NN-fase-pantalla-dispositivo.png` (desktop = 1440 px, m
 
 ## Fase 2 · Publicación (GitHub, Vercel, Supabase, Google, Stripe, OpenAI)
 
-Se irán agregando aquí: repositorio en GitHub, primer deploy en Vercel, tablas en Supabase,
-login con Google, pago de prueba con Stripe, nota de voz con OpenAI.
+| # | Archivo | Qué muestra |
+|---|---|---|
+| 10 | `10-github-repo-public.png` | Repositorio público `josephhomeworksai-hash/nexus` en GitHub, ramas main y staging |
+
+Se irán agregando: primer deploy en Vercel, tablas en Supabase, login con Google,
+pago de prueba con Stripe, nota de voz con OpenAI.
 
 ## Pendiente (lo hace el equipo)
 
