@@ -20,7 +20,11 @@ export function GoogleButton({
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        // Always show Google's account chooser, so people with several accounts pick the right one.
+        queryParams: { prompt: "select_account" },
+      },
     });
     if (error) setLoading(false);
   };
