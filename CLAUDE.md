@@ -16,6 +16,41 @@ Pantallas reales con datos falsos. Nada está conectado todavía:
 - **Apariencia:** tema, acento y vista del portafolio viven en `src/lib/prefs.ts` (localStorage, clave `nexus-prefs`). Los colores son variables CSS en `src/app/globals.css` (`data-theme` y `data-accent` en `<html>`): usar siempre los tokens (`bg-surface`, `text-muted`, `bg-accent`, `text-on-accent`…), nunca colores fijos.
 - El botón amarillo "Mockup" (abajo a la izquierda) cambia entre Free/Premium y vacía o restaura los datos. Se quita al conectar datos reales.
 
+## Entrega del profesor (manda sobre el curso)
+
+Instrucciones en `docs/instrucciones-del-profesor.docx`. Si el curso de Rupo y el profesor chocan, gana el profesor:
+
+- **AI:** la API de **OpenAI** directa (`OPENAI_API_KEY`), no Vercel AI Gateway.
+- **Repositorio de GitHub público** (el profesor tiene que poder abrirlo).
+- **Presentación en PowerPoint** con capturas; video demo de 5 minutos o menos.
+- Obligatorio: Supabase (base de datos y Storage), Vercel con URL pública, Stripe solo en modo test, Google OAuth.
+- Documento de diseño en `.md` desde el punto de vista del negocio, con al menos 2 planes futuros.
+- Sin Resend por ahora.
+
+## Cuenta para todos los servicios
+
+Todo (GitHub, Vercel, Supabase, Google Cloud, Stripe, OpenAI) se crea con la cuenta de tareas
+de Joseph ("Homework Joseph AI"). En GitHub es `josephhomeworksai-hash`; los commits usan su
+dirección noreply de GitHub.
+
+## Capturas del proceso
+
+Cada paso importante deja una captura en `docs/screenshots/` y una línea en `docs/SCREENSHOTS.md`
+(para el PowerPoint). Escritorio a 1440 px y celular a 375 px.
+
+## Seguridad: variables de entorno
+
+1. Nunca pedir ni aceptar claves, tokens ni contraseñas por el chat. Si llega una, avisar y pedir que se rote.
+2. Las variables se crean en Vercel (Production, Preview y Development). Claude solo dice el NOMBRE y dónde se consigue el valor.
+3. Se traen a local con `vercel env pull .env.local` y se confirman solo los nombres.
+4. Nunca leer ni mostrar `.env.local` ni el valor de un secreto.
+5. El código lee `process.env.NOMBRE`; `.env*` está en `.gitignore`.
+
 ## Git
 
-Trabajar siempre en `staging`. Nunca commit ni push directo a `main`.
+Solo dos ramas fijas; no crear otras salvo que se pida:
+
+- `main` = producción ("producción", "prod", "online", "la web", "publicar").
+- `staging` = desarrollo ("desarrollo", "dev", "staging", "pruebas").
+
+Todos los commits van en `staging`. Pasar a `main` solo con un pull request. Nunca commit ni push directo a `main`.
