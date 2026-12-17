@@ -21,7 +21,7 @@ Trabajo hecho sin supervisión, solo en la rama `staging`. No hubo merge ni push
    3. Habla unos 30 segundos, por ejemplo: "Conocí ayer a Daniel Katz en un coffee chat de Goldman Sachs en Nueva York, es analista de Equities, hablamos de la mesa de trading, hacer seguimiento la semana que viene".
    4. Revisa el borrador.
    - Prueba también el briefing y el mail en el perfil de Michael Torres.
-4. **Revisar y aprobar el PR** `staging` → `main`. El enlace está abajo. Al juntarlo:
+4. **Revisar y aprobar el PR** https://github.com/josephhomeworksai-hash/nexus/pull/1. Al juntarlo:
    - Activa el webhook de producción de Stripe:
      ```bash
      ~/.local/bin/stripe webhook_endpoints update we_1UnlrICZ7fm6GflAk4iCUA1O --disabled=false
@@ -113,4 +113,4 @@ Solo uno: `supabase/migrations/20261217220000_security_hardening.sql`.
 
 ## Pull request
 
-El PR `staging` → `main` está abierto y **sin juntar**. El enlace está en el mensaje final de la sesión; también lo ves en GitHub, en la pestaña Pull requests del repo `nexus`.
+El PR `staging` → `main` está abierto y **sin juntar**: https://github.com/josephhomeworksai-hash/nexus/pull/1
