@@ -62,9 +62,9 @@ Siguiente, en este orden:
    `authuser=4`), pantalla de consentimiento "Nexus Personal CRM" (Google rechazó "NEXUS" a secas), cliente OAuth
    "NEXUS web"; en Supabase el proveedor Google activo, Site URL = la URL de Vercel y Redirect URLs para localhost,
    producción y previews (`https://nexus-*-josephhomeworksai-9089.vercel.app/**`).
-   La app está en modo **Prueba**: solo entran los usuarios de prueba (hoy la cuenta de tareas). Para publicarla Google
-   pide completar la marca (inicio, `/privacy`, `/terms`, que ya existen). ✅ Código hecho y probado en localhost (17 dic).
-   Pendiente: completar la marca y publicar la app en Google; añadir los Gmail del equipo a `ADMIN_EMAILS`. **Antes de entregar: rotar el Client secret** (se vio
+   ✅ App de Google **En producción** (17 dic): marca completa (inicio, `/privacy`, `/terms`), cualquier cuenta de Google
+   puede entrar; solo pide nombre y email, así que no necesita verificación. ✅ Código hecho y probado en localhost.
+   Pendiente: añadir los Gmail del equipo a `ADMIN_EMAILS`. **Antes de entregar: rotar el Client secret** (se vio
    en una captura del chat).
 5. Supabase Storage para fotos de contactos (requisito del profesor).
 6. Stripe en modo test (Módulo 3 · 3.2–3.4).
