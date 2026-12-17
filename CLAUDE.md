@@ -46,9 +46,9 @@ Hecho:
 - Supabase: proyecto `nexus` creado en la organización **Homework-AI** (RLS automático activado). Sin tablas todavía.
 
 Siguiente, en este orden:
-1. Poner en Vercel (proyecto `nexus` → Settings → Environment Variables, los 3 entornos):
-   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`
-   (claves nuevas de Supabase, no las legacy). Luego `vercel env pull`.
+1. ✅ (17 dic) En Vercel, los 3 entornos: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+   `SUPABASE_SECRET_KEY` (claves nuevas, no legacy). Traídas a `.env.local`; conexión probada (HTTP 200).
+   El Vercel CLI global de esta Mac es viejo (53) y falla en preview: usar `npx -y vercel@latest …`.
 2. Instalar `@supabase/supabase-js` + `@supabase/ssr`, clientes de navegador y servidor (Módulo 2 · 2.4).
 3. Diseñar tablas (profiles, contacts, areas, contact_areas, interactions, events), mostrarlas en lenguaje
    claro y esperar OK; crearlas con RLS y migraciones en el repo; pasar los datos del mockup a Supabase
