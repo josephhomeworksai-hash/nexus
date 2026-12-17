@@ -3,7 +3,7 @@
 // App data, saved in Supabase for the signed-in user. Row Level Security makes sure
 // each person only ever reads and writes their own rows.
 // The screen updates right away; if Supabase refuses a change, we reload from the database.
-// The plan (Free/Premium) is read from the profile; Stripe will change it later.
+// The plan (Free/Premium) is read from the profile. Only the Stripe webhook changes it (server side).
 // Photos live in the private Storage bucket "contact-photos", one folder per user,
 // and are shown through temporary signed links.
 
@@ -20,7 +20,7 @@ interface Store {
   contacts: Contact[];
   plan: Plan;
   customAreas: string[];
-  setPlan: (p: Plan) => void;
+  refreshPlan: () => Promise<Plan>;
   addContact: (c: Omit<Contact, "id">, photo?: Blob) => string;
   updateContact: (id: string, patch: Partial<Contact>, photo?: Blob) => void;
   deleteContact: (id: string) => void;
@@ -113,6 +113,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
     setLoaded(true);
   }, [supabase, showToast]);
+
+  // Re-reads only the plan, e.g. after returning from Stripe Checkout or the portal.
+  const refreshPlan = useCallback(async (): Promise<Plan> => {
+    const { data } = await supabase.from("profiles").select("plan").maybeSingle();
+    const next: Plan = data?.plan === "premium" ? "premium" : "free";
+    setPlan(next);
+    return next;
+  }, [supabase]);
 
   // Load when someone signs in; clear everything when they sign out.
   useEffect(() => {
@@ -210,7 +218,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       contacts,
       plan,
       customAreas,
-      setPlan,
+      refreshPlan,
       addContact: (c, photo) => {
         const id = crypto.randomUUID();
         const interactions = c.interactions.map((i) => ({ ...i, id: crypto.randomUUID() }));
@@ -286,7 +294,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toast,
       showToast,
     }),
-    [loaded, contacts, plan, customAreas, upgradeOpen, toast, showToast, supabase, saveAreas, ensureAreaIds, saveFailed, savePhoto],
+    [loaded, contacts, plan, customAreas, upgradeOpen, toast, showToast, supabase, saveAreas, ensureAreaIds, saveFailed, savePhoto, refreshPlan],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

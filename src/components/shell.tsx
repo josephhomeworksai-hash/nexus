@@ -136,14 +136,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-/* ---------- Global overlays: toast, fake Stripe checkout, mockup controls ---------- */
+/* ---------- Global overlays: toast and the upgrade window ---------- */
 
 export function Overlays() {
   const { toast, upgradeOpen } = useStore();
   return (
     <>
       {upgradeOpen && <UpgradeModal />}
-      <MockBar />
       {toast && (
         <div className="pop fixed left-1/2 top-20 z-[60] -translate-x-1/2 rounded-full border border-line2 bg-surface2 px-4 py-2 text-sm shadow-xl">
           <span className="flex items-center gap-2"><Icon name="check" size={15} className="text-ok" /> {toast}</span>
@@ -153,18 +152,37 @@ export function Overlays() {
   );
 }
 
-function UpgradeModal() {
-  const { closeUpgrade, setPlan, showToast } = useStore();
-  const [billing, setBilling] = useState<"monthly" | "yearly">("yearly");
-  const [paying, setPaying] = useState(false);
+/** Opens one of our billing routes and goes to the Stripe page it returns. */
+export async function goToStripe(path: "/api/checkout" | "/api/portal", body?: object): Promise<string | null> {
+  try {
+    const res = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body ?? {}),
+    });
+    const data = (await res.json()) as { url?: string; error?: string };
+    if (!res.ok || !data.url) return data.error ?? "Couldn't reach Stripe. Please try again.";
+    window.location.assign(data.url);
+    return null;
+  } catch {
+    return "Couldn't reach Stripe. Check your connection and try again.";
+  }
+}
 
-  const pay = () => {
-    setPaying(true);
-    setTimeout(() => {
-      setPlan("premium");
-      closeUpgrade();
-      showToast("Payment received — you're Premium");
-    }, 1300);
+function UpgradeModal() {
+  const { closeUpgrade } = useStore();
+  const [billing, setBilling] = useState<"monthly" | "yearly">("yearly");
+  const [opening, setOpening] = useState(false);
+  const [error, setError] = useState("");
+
+  const pay = async () => {
+    setOpening(true);
+    setError("");
+    const problem = await goToStripe("/api/checkout", { billing });
+    if (problem) {
+      setError(problem);
+      setOpening(false);
+    }
   };
 
   return (
@@ -178,6 +196,7 @@ function UpgradeModal() {
           <button
             key={id}
             onClick={() => setBilling(id)}
+            aria-pressed={billing === id}
             className={`rounded-2xl border p-4 text-left transition-colors ${billing === id ? "border-accent bg-accent/10" : "border-line2 hover:border-line2 hover:bg-ink/[0.03]"}`}
           >
             <span className="text-xs capitalize text-muted">{id}</span>
@@ -187,58 +206,20 @@ function UpgradeModal() {
         ))}
       </div>
 
-      <div className="mt-5 rounded-2xl border border-line bg-sunken p-4">
-        <div className="mb-3 flex items-center justify-between text-xs text-dim">
-          <span>Stripe Checkout · simulated</span>
-          <span className="chip chip-warn !h-5">Test mode</span>
-        </div>
-        <div className="space-y-2.5">
-          <input className="input tabular-nums" readOnly value="4242 4242 4242 4242" aria-label="Test card number" />
-          <div className="grid grid-cols-2 gap-2.5">
-            <input className="input tabular-nums" readOnly value="12 / 34" aria-label="Expiry" />
-            <input className="input tabular-nums" readOnly value="123" aria-label="CVC" />
-          </div>
-        </div>
-        <p className="mt-3 text-xs text-dim">In the real app this is Stripe&apos;s own payment page. Your card never touches our servers.</p>
+      <div className="mt-5 flex items-start gap-3 rounded-2xl border border-line bg-sunken p-4 text-sm">
+        <Icon name="shield" size={16} className="mt-0.5 shrink-0 text-ok" />
+        <p className="text-muted">
+          You&apos;ll pay on Stripe&apos;s secure page. Your card never touches NEXUS.
+          <span className="mt-1 block text-xs text-dim">Test mode: use card 4242 4242 4242 4242, any future date and any CVC.</span>
+        </p>
       </div>
 
-      <button className="btn btn-primary btn-lg mt-5 w-full" onClick={pay} disabled={paying}>
-        {paying ? "Processing…" : `Pay ${billing === "yearly" ? "$39.00" : "$4.99"}`}
+      {error && <p className="mt-4 text-sm text-danger" role="alert">{error}</p>}
+
+      <button className="btn btn-primary btn-lg mt-5 w-full" onClick={pay} disabled={opening}>
+        {opening ? "Opening Stripe…" : `Continue to payment · ${billing === "yearly" ? "$39/year" : "$4.99/month"}`}
       </button>
       <p className="mt-3 text-center text-xs text-dim">No free trial. Cancel anytime from Settings.</p>
     </Modal>
-  );
-}
-
-function MockBar() {
-  const { plan, setPlan } = useStore();
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="fixed bottom-16 left-3 z-40 md:bottom-4 md:left-4">
-      {open && (
-        <div className="pop mb-2 w-60 rounded-2xl border border-line2 bg-surface2 p-3 text-xs shadow-2xl">
-          <p className="mb-2 font-semibold text-muted">Mockup controls</p>
-          <p className="mb-1.5 text-dim">View the app as</p>
-          <div className="mb-3 grid grid-cols-2 gap-1.5">
-            {(["free", "premium"] as const).map((p) => (
-              <button
-                key={p}
-                onClick={() => setPlan(p)}
-                className={`rounded-lg border px-2 py-1.5 capitalize ${plan === p ? "border-accent bg-accent/15 text-ink" : "border-line text-muted"}`}
-              >
-                {p}
-              </button>
-            ))}
-          </div>
-          <p className="leading-relaxed text-dim">Your contacts are saved for real. Payments, microphone and AI are still simulated.</p>
-        </div>
-      )}
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 rounded-full border border-warn/40 bg-surface2 px-3 py-1.5 text-[11px] font-medium text-warn shadow-lg"
-      >
-        <Icon name="bolt" size={12} /> Mockup · {plan === "free" ? "Free" : "Premium"}
-      </button>
-    </div>
   );
 }

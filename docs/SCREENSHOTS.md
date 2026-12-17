@@ -31,6 +31,9 @@ Convención de nombres: `NN-fase-pantalla-dispositivo.png` (desktop = 1440 px, m
 | 15 | `15-google-login-settings.jpg` | Login real con Google: Settings muestra la cuenta con la que se entró |
 | 16 | `16-supabase-portfolio-real-data.jpg` | El portafolio leyendo los contactos guardados en Supabase |
 | 17 | `17-contact-photo-storage.jpg` | Foto de contacto guardada en Supabase Storage (bucket privado, enlace temporal) |
+| 18 | `18-stripe-checkout-test.jpg` | Stripe Checkout del sandbox NEXUS: Premium $4.99/mes |
+| 19 | `19-settings-premium-real.jpg` | Settings tras pagar: Premium activo, precio y renovación leídos de Stripe |
+| 20 | `20-stripe-customer-portal.jpg` | Customer Portal de Stripe para cancelar o cambiar de plan |
 
 Se irán agregando: pago de prueba con Stripe, nota de voz con OpenAI.
 

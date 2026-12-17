@@ -6,7 +6,7 @@ Plan del producto: `docs/MASTERPLAN.md` (leerlo antes de cualquier fase nueva). 
 
 ## Estado actual: conectando servicios (Módulo 2)
 
-Login, datos y fotos ya son reales; pagos y AI siguen simulados:
+Login, datos, fotos y pagos ya son reales; solo la AI sigue simulada:
 
 - **Datos:** REALES en Supabase. `src/lib/store.tsx` carga y guarda (contactos, áreas, interacciones, áreas propias) con el
   cliente del navegador; RLS limita cada fila a su dueño. La pantalla cambia al instante y, si Supabase rechaza algo,
@@ -20,11 +20,20 @@ Login, datos y fotos ya son reales; pagos y AI siguen simulados:
   `/contacts`, `/insights`, `/settings` o `/admin`; `(app)/layout.tsx` lee el usuario (`src/lib/auth.ts`) y lo comparte con
   `useSession()`. `/admin` solo para correos en `ADMIN_EMAILS` (variable de Vercel). Callback en `/auth/callback`, salir en
   `POST /auth/signout`. Con Cache Components, lo que lee la sesión va dentro de `<Suspense>` y tras `await io()`.
-- **Pagos:** el checkout y el portal de Stripe son ventanas simuladas en `src/components/shell.tsx` y `settings`. Pendiente: Stripe en modo test.
+- **Pagos:** REALES con Stripe en modo test. Cuenta de Stripe **"NEXUS"** separada (sandbox `acct_1UnlFXCZ7fm6GflA`,
+  "Entorno de prueba de NEXUS"); la cuenta "Task App 2026 Joseph" es de otro proyecto (TaskMaster): no tocarla.
+  Producto "NEXUS Premium": $4.99/mes y $39/año (`STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`); portal configurado
+  para cancelar al final del período y cambiar de plan. Rutas: `/api/checkout`, `/api/portal`, `/api/billing` y
+  `/api/webhook` (verifica la firma; único lugar que cambia `profiles.plan`, con la clave secreta de Supabase;
+  `syncSubscription` en `src/lib/stripe.ts` relee la suscripción en Stripe, así que repetir un aviso no duplica nada).
+  Stripe CLI en `~/.local/bin/stripe` (Homebrew no funciona en esta Mac), sesión en el sandbox NEXUS. En local:
+  `stripe listen --forward-to localhost:3000/api/webhook`. Webhook de producción `we_1UnlrICZ7fm6GflAk4iCUA1O`
+  creado **desactivado** hasta que `main` tenga este código. La clave de Stripe empieza por `rk_test_` (clave
+  secreta con permisos, sin operaciones delicadas). Sin Stripe Tax ni emails propios (los recibos los manda Stripe).
 - **Insights (`/insights`):** las estadísticas se calculan en vivo con los contactos reales (sin AI).
+- **Borrar cuenta** en Settings sigue simulado.
 - **Notas de voz, briefing y redactar mail:** simulados con resultados de ejemplo (`src/components/voice.tsx`, perfil del contacto). No se usa el micrófono ni OpenAI.
 - **Apariencia:** tema, acento y vista del portafolio viven en `src/lib/prefs.ts` (localStorage, clave `nexus-prefs`). Los colores son variables CSS en `src/app/globals.css` (`data-theme` y `data-accent` en `<html>`): usar siempre los tokens (`bg-surface`, `text-muted`, `bg-accent`, `text-on-accent`…), nunca colores fijos.
-- El botón amarillo "Mockup" (abajo a la izquierda) solo cambia entre Free/Premium en pantalla (el plan real se lee de `profiles`). Se quita al conectar Stripe.
 
 ## Entrega del profesor (manda sobre el curso)
 
@@ -75,9 +84,12 @@ Siguiente, en este orden:
    en una captura del chat).
 5. ✅ (17 dic) Supabase Storage para fotos de contactos. Probado: subir, recargar, cambiar (borra la anterior), borrar
    con el contacto, y sin enlace firmado no se abre. Google ahora siempre muestra "Selecciona una cuenta".
-6. Stripe en modo test (Módulo 3 · 3.2–3.4).
+6. ✅ (17 dic) Stripe en modo test (Módulo 3 · 3.2–3.4). Probado en localhost: pago con 4242 → Premium, portal,
+   cancelar → Free, firma falsa rechazada (400), aviso repetido sin efecto. **Al hacer el PR a `main`:** activar el
+   webhook de producción (`stripe webhook_endpoints update we_1UnlrICZ7fm6GflAk4iCUA1O --disabled=false`) y probar
+   un pago en la URL de Vercel.
 7. OpenAI: notas de voz, briefing y redactar mail (`OPENAI_API_KEY`).
-8. Quitar el botón "Mockup", auditoría de seguridad y de base de datos, PR `staging` → `main`.
+8. ✅ Botón "Mockup" quitado. Auditoría de seguridad y de base de datos, PR `staging` → `main`.
 9. Entregas: `docs/DESIGN.md` en inglés, PowerPoint, video ≤ 5 min.
 
 ## Capturas del proceso
@@ -90,6 +102,9 @@ Cada paso importante deja una captura en `docs/screenshots/` y una línea en `do
 1. Nunca pedir ni aceptar claves, tokens ni contraseñas por el chat. Si llega una, avisar y pedir que se rote.
 2. Las variables se crean en Vercel (Production, Preview y Development). Claude solo dice el NOMBRE y dónde se consigue el valor.
 3. Se traen a local con `vercel env pull .env.local` y se confirman solo los nombres.
+   Forma permitida (Módulo 3 · 3.3): el usuario copia una clave y Claude la manda del portapapeles (`pbpaste`) directo a
+   `vercel env add` en un comando encadenado, comprobando solo el prefijo y sin imprimir el valor. Igual con secretos
+   que da una CLI (`stripe listen --print-secret`, webhook nuevo): van directo a Vercel sin mostrarse.
 4. Nunca leer ni mostrar `.env.local` ni el valor de un secreto.
 5. El código lee `process.env.NOMBRE`; `.env*` está en `.gitignore`.
 
