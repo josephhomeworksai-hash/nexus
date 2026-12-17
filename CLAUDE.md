@@ -38,6 +38,28 @@ dirección noreply de GitHub.
 - **Vercel CLI:** en esta computadora la sesión por defecto es la cuenta personal. Para NEXUS usar
   SIEMPRE `--global-config ~/.vercel-nexus` (ej. `vercel env pull .env.local --global-config ~/.vercel-nexus`).
 
+## Estado de la publicación (17 dic 2026)
+
+Hecho:
+- GitHub: repo público https://github.com/josephhomeworksai-hash/nexus (`main` y `staging`).
+- Vercel: proyecto `nexus` desplegado (mockup) en la URL de arriba; despliega solo con cada push a `main`.
+- Supabase: proyecto `nexus` creado en la organización **Homework-AI** (RLS automático activado). Sin tablas todavía.
+
+Siguiente, en este orden:
+1. Poner en Vercel (proyecto `nexus` → Settings → Environment Variables, los 3 entornos):
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`
+   (claves nuevas de Supabase, no las legacy). Luego `vercel env pull`.
+2. Instalar `@supabase/supabase-js` + `@supabase/ssr`, clientes de navegador y servidor (Módulo 2 · 2.4).
+3. Diseñar tablas (profiles, contacts, areas, contact_areas, interactions, events), mostrarlas en lenguaje
+   claro y esperar OK; crearlas con RLS y migraciones en el repo; pasar los datos del mockup a Supabase
+   y quitar `src/lib/data.ts` como fuente de datos.
+4. Login con Google (Google Cloud Console + Supabase Auth), `/admin` solo para el equipo.
+5. Supabase Storage para fotos de contactos (requisito del profesor).
+6. Stripe en modo test (Módulo 3 · 3.2–3.4).
+7. OpenAI: notas de voz, briefing y redactar mail (`OPENAI_API_KEY`).
+8. Quitar el botón "Mockup", auditoría de seguridad y de base de datos, PR `staging` → `main`.
+9. Entregas: `docs/DESIGN.md` en inglés, PowerPoint, video ≤ 5 min.
+
 ## Capturas del proceso
 
 Cada paso importante deja una captura en `docs/screenshots/` y una línea en `docs/SCREENSHOTS.md`
