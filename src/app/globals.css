@@ -1,0 +1,317 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-bg: #09090d;
+  --color-surface: #12121a;
+  --color-surface2: #1a1a26;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line2: rgba(255, 255, 255, 0.14);
+  --color-ink: #f4f4f7;
+  --color-muted: #9b9bb0;
+  --color-dim: #6c6c80;
+  --color-accent: #7c5cff;
+  --color-accent2: #4f8cff;
+  --color-warn: #f5b94a;
+  --color-danger: #ff5d73;
+  --color-ok: #3ddc97;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: rgba(124, 92, 255, 0.4);
+}
+
+/* ---------- Building blocks ---------- */
+/* Inside a layer so Tailwind utilities (hidden, sm:hidden, w-full…) can override them. */
+@layer components {
+
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+}
+
+.card-hover {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(124, 92, 255, 0.45);
+  box-shadow: 0 12px 40px -12px rgba(124, 92, 255, 0.35);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid var(--color-line2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s;
+}
+.btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn-primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent2));
+  box-shadow: 0 8px 24px -8px rgba(124, 92, 255, 0.7);
+  color: white;
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #8d70ff, #629aff);
+}
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-muted);
+}
+.btn-ghost:hover {
+  color: var(--color-ink);
+}
+.btn-danger {
+  border-color: rgba(255, 93, 115, 0.35);
+  color: var(--color-danger);
+  background: rgba(255, 93, 115, 0.08);
+}
+.btn-danger:hover {
+  background: rgba(255, 93, 115, 0.16);
+}
+.btn-google {
+  background: white;
+  color: #1f1f1f;
+  border-color: transparent;
+  font-weight: 600;
+}
+.btn-google:hover {
+  background: #ececf2;
+}
+.btn-lg {
+  height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+  border-radius: 14px;
+}
+.btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--color-line2);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-ink);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input::placeholder {
+  color: var(--color-dim);
+}
+.input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.22);
+}
+select.input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239b9bb0' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+select.input option {
+  background: #15151f;
+}
+.label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-muted);
+  margin-bottom: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #c9c2ff;
+  background: rgba(124, 92, 255, 0.13);
+  border: 1px solid rgba(124, 92, 255, 0.25);
+  white-space: nowrap;
+}
+.chip-muted {
+  color: var(--color-muted);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--color-line);
+}
+.chip-warn {
+  color: var(--color-warn);
+  background: rgba(245, 185, 74, 0.1);
+  border-color: rgba(245, 185, 74, 0.3);
+}
+.chip-ok {
+  color: var(--color-ok);
+  background: rgba(61, 220, 151, 0.1);
+  border-color: rgba(61, 220, 151, 0.3);
+}
+
+.gradient-text {
+  background: linear-gradient(120deg, #b7a6ff 0%, #7c5cff 40%, #4f8cff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 999px;
+  filter: blur(90px);
+  opacity: 0.5;
+}
+
+.notice-warn {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  color: #f8d48f;
+  background: rgba(245, 185, 74, 0.08);
+  border: 1px solid rgba(245, 185, 74, 0.28);
+}
+.notice-ai {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  color: #d5ccff;
+  background: rgba(124, 92, 255, 0.1);
+  border: 1px solid rgba(124, 92, 255, 0.35);
+}
+
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-up {
+  /* "backwards", not "both": a lasting transform would trap position:fixed children (the mic button). */
+  animation: fade-up 0.35s ease backwards;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop {
+  animation: pop 0.22s ease both;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(124, 92, 255, 0.55), 0 0 0 0 rgba(124, 92, 255, 0.25);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 18px rgba(124, 92, 255, 0.12), 0 0 0 38px rgba(124, 92, 255, 0.05);
+    transform: scale(1.05);
+  }
+}
+.breathe {
+  animation: breathe 2s ease-in-out infinite;
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.wave-bar {
+  width: 4px;
+  height: 44px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--color-accent2), var(--color-accent));
+  transform-origin: center;
+  animation: wave 0.9s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.shimmer {
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(124, 92, 255, 0.22) 50%, rgba(255, 255, 255, 0.05) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .pop,
+  .breathe,
+  .wave-bar,
+  .shimmer {
+    animation: none;
+  }
+}
