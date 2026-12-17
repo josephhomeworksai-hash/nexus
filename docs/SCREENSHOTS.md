@@ -29,6 +29,7 @@ Convención de nombres: `NN-fase-pantalla-dispositivo.png` (desktop = 1440 px, m
 | 13 | `13-vercel-live-portfolio-mobile.jpg` | La app publicada en celular |
 | 14 | `14-supabase-tables.png` | Supabase: las 6 tablas de NEXUS creadas (Table Editor) |
 | 15 | `15-google-login-settings.jpg` | Login real con Google: Settings muestra la cuenta con la que se entró |
+| 16 | `16-supabase-portfolio-real-data.jpg` | El portafolio leyendo los contactos guardados en Supabase |
 
 Se irán agregando: pago de prueba con Stripe, nota de voz con OpenAI.
 

@@ -93,7 +93,7 @@ function BottomNav() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { plan, openUpgrade } = useStore();
+  const { plan, openUpgrade, loaded } = useStore();
   const user = useSession();
   return (
     <div className="min-h-screen pb-28">
@@ -123,7 +123,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-7 sm:px-5 sm:py-10"><Suspense>{children}</Suspense></main>
+      <main className="mx-auto max-w-6xl px-4 py-7 sm:px-5 sm:py-10">
+        {/* The page always renders (Next validates it); it stays hidden until the data arrives. */}
+        {!loaded && <p className="py-24 text-center text-sm text-dim" role="status">Loading your portfolio…</p>}
+        <div hidden={!loaded}>
+          <Suspense>{children}</Suspense>
+        </div>
+      </main>
 
       <Suspense><BottomNav /></Suspense>
     </div>
@@ -205,7 +211,7 @@ function UpgradeModal() {
 }
 
 function MockBar() {
-  const { plan, setPlan, resetData, clearData, contacts } = useStore();
+  const { plan, setPlan } = useStore();
   const [open, setOpen] = useState(false);
   return (
     <div className="fixed bottom-16 left-3 z-40 md:bottom-4 md:left-4">
@@ -224,16 +230,7 @@ function MockBar() {
               </button>
             ))}
           </div>
-          <p className="mb-1.5 text-dim">Sample data</p>
-          <div className="grid grid-cols-2 gap-1.5">
-            <button onClick={clearData} className="rounded-lg border border-line px-2 py-1.5 text-muted hover:text-ink">
-              Empty state
-            </button>
-            <button onClick={resetData} className="rounded-lg border border-line px-2 py-1.5 text-muted hover:text-ink">
-              Reset ({contacts.length})
-            </button>
-          </div>
-          <p className="mt-3 leading-relaxed text-dim">Sample data only. Login, payments, microphone and AI are simulated.</p>
+          <p className="leading-relaxed text-dim">Your contacts are saved for real. Payments, microphone and AI are still simulated.</p>
         </div>
       )}
       <button

@@ -1,5 +1,5 @@
-// MOCKUP DATA — invented sample data. No database yet.
-// When Supabase is connected, these shapes map to the tables in docs/MASTERPLAN.md (section 7).
+// App types, helpers and the sample contacts (loaded once into the team account by scripts/seed-sample-contacts.mjs).
+// The Supabase tables (docs/MASTERPLAN.md, section 7) are mapped to these shapes in src/lib/db.ts.
 
 export type Plan = "free" | "premium";
 
@@ -84,9 +84,14 @@ export const EMPTY_CONTACT: Omit<Contact, "id"> = {
   interactions: [],
 };
 
-// Fixed "today" so the mockup always looks the same.
-export const TODAY = new Date(2026, 11, 16);
-export const TODAY_ISO = "2026-12-16";
+// Today in the user's local time (dates are stored as plain YYYY-MM-DD).
+const now = new Date();
+export const TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+export const TODAY_ISO = [
+  TODAY.getFullYear(),
+  String(TODAY.getMonth() + 1).padStart(2, "0"),
+  String(TODAY.getDate()).padStart(2, "0"),
+].join("-");
 
 
 export const VOICE_LIMIT = 100;

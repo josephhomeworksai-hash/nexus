@@ -4,20 +4,24 @@
 
 Plan del producto: `docs/MASTERPLAN.md` (leerlo antes de cualquier fase nueva). Toda la interfaz va en inglés.
 
-## Estado actual: MOCKUP (Módulo 1 · sección 1.7 del curso)
+## Estado actual: conectando servicios (Módulo 2)
 
-Pantallas reales con datos falsos. Nada está conectado todavía:
+Login y datos ya son reales; pagos, fotos y AI siguen simulados:
 
-- **Datos:** inventados en `src/lib/data.ts`, guardados en memoria por `src/lib/store.tsx` (se reinician al recargar). Pendiente: Supabase.
+- **Datos:** REALES en Supabase. `src/lib/store.tsx` carga y guarda (contactos, áreas, interacciones, áreas propias) con el
+  cliente del navegador; RLS limita cada fila a su dueño. La pantalla cambia al instante y, si Supabase rechaza algo,
+  avisa y recarga. `src/lib/db.ts` traduce filas ↔ tipos de `src/lib/data.ts`. La fecha de hoy es la real.
+  Los 8 contactos de ejemplo se cargan con `node --env-file=.env.local scripts/seed-sample-contacts.ts <email>`
+  (ya cargados en la cuenta de tareas; no duplica). `scripts/` está fuera del tsconfig de la app.
 - **Login con Google:** REAL (Supabase Auth). `src/proxy.ts` renueva la sesión y manda a `/` a quien entre sin sesión a
   `/contacts`, `/insights`, `/settings` o `/admin`; `(app)/layout.tsx` lee el usuario (`src/lib/auth.ts`) y lo comparte con
   `useSession()`. `/admin` solo para correos en `ADMIN_EMAILS` (variable de Vercel). Callback en `/auth/callback`, salir en
   `POST /auth/signout`. Con Cache Components, lo que lee la sesión va dentro de `<Suspense>` y tras `await io()`.
 - **Pagos:** el checkout y el portal de Stripe son ventanas simuladas en `src/components/shell.tsx` y `settings`. Pendiente: Stripe en modo test.
-- **Insights (`/insights`):** las estadísticas se calculan en vivo con los contactos del store; al conectar Supabase se calculan con los datos reales (sin AI).
+- **Insights (`/insights`):** las estadísticas se calculan en vivo con los contactos reales (sin AI).
 - **Notas de voz, briefing y redactar mail:** simulados con resultados de ejemplo (`src/components/voice.tsx`, perfil del contacto). No se usa el micrófono ni OpenAI.
 - **Apariencia:** tema, acento y vista del portafolio viven en `src/lib/prefs.ts` (localStorage, clave `nexus-prefs`). Los colores son variables CSS en `src/app/globals.css` (`data-theme` y `data-accent` en `<html>`): usar siempre los tokens (`bg-surface`, `text-muted`, `bg-accent`, `text-on-accent`…), nunca colores fijos.
-- El botón amarillo "Mockup" (abajo a la izquierda) cambia entre Free/Premium y vacía o restaura los datos. Se quita al conectar datos reales.
+- El botón amarillo "Mockup" (abajo a la izquierda) solo cambia entre Free/Premium en pantalla (el plan real se lee de `profiles`). Se quita al conectar Stripe.
 
 ## Entrega del profesor (manda sobre el curso)
 
@@ -56,8 +60,8 @@ Siguiente, en este orden:
    `SUPABASE_SECRET_KEY` (claves nuevas, no legacy). Traídas a `.env.local`; conexión probada (HTTP 200).
    El Vercel CLI global de esta Mac es viejo (53) y falla en preview: usar `npx -y vercel@latest …`.
 2. ✅ `@supabase/supabase-js` + `@supabase/ssr` instalados; clientes en `src/lib/supabase/` (client, server, admin).
-3. ✅ Tablas creadas. Pendiente: que las pantallas lean y escriban en Supabase (después del login), cargar los
-   8 contactos de ejemplo en la cuenta de Joseph al primer login, y quitar `src/lib/data.ts` como fuente de datos.
+3. ✅ Tablas creadas. ✅ (17 dic) Las pantallas leen y escriben en Supabase; 8 contactos de ejemplo cargados en la
+   cuenta de tareas. Probado en localhost: crear (con área propia), editar, agregar interacción, borrar, Insights.
 4. Login con Google. ✅ Configurado (17 dic): Google Cloud proyecto `nexus` (`copper-poet-518005-i4`, en Chrome
    `authuser=4`), pantalla de consentimiento "Nexus Personal CRM" (Google rechazó "NEXUS" a secas), cliente OAuth
    "NEXUS web"; en Supabase el proveedor Google activo, Site URL = la URL de Vercel y Redirect URLs para localhost,
