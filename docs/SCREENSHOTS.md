@@ -27,8 +27,9 @@ Convención de nombres: `NN-fase-pantalla-dispositivo.png` (desktop = 1440 px, m
 | 11 | `11-vercel-first-deploy.png` | Vercel: "Deployed to Production" en 29 segundos |
 | 12 | `12-vercel-live-landing-desktop.png` | La app publicada en https://nexus-ashy-sigma-pids70lfrk.vercel.app |
 | 13 | `13-vercel-live-portfolio-mobile.jpg` | La app publicada en celular |
+| 14 | `14-supabase-tables.png` | Supabase: las 6 tablas de NEXUS creadas (Table Editor) |
 
-Se irán agregando: tablas en Supabase, login con Google,
+Se irán agregando: login con Google,
 pago de prueba con Stripe, nota de voz con OpenAI.
 
 ## Pendiente (lo hace el equipo)
