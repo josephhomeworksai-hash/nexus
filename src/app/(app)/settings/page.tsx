@@ -20,6 +20,24 @@ export default function Settings() {
   const [sub, setSub] = useState<Subscription | null>(null);
   const checkout = useSearchParams().get("checkout");
   const [confirmText, setConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  const deleteAccount = async () => {
+    setDeleting(true);
+    const res = await fetch("/api/account", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm: "DELETE" }),
+    }).catch(() => null);
+    const data = (await res?.json().catch(() => ({}))) as { error?: string } | undefined;
+    if (!res?.ok) {
+      setDeleting(false);
+      showToast(data?.error ?? "We couldn't delete your account. Please try again.");
+      return;
+    }
+    router.replace("/");
+    router.refresh();
+  };
   const premium = plan === "premium";
   const prefs = usePrefs();
   const user = useSession();
@@ -217,10 +235,10 @@ export default function Settings() {
             <button className="btn" onClick={() => setPanel(null)}>Cancel</button>
             <button
               className="btn btn-danger disabled:cursor-not-allowed disabled:opacity-40"
-              disabled={confirmText !== "DELETE"}
-              onClick={() => { setPanel(null); showToast("Account deleted (simulated)"); router.push("/"); }}
+              disabled={confirmText !== "DELETE" || deleting}
+              onClick={() => void deleteAccount()}
             >
-              Delete everything
+              {deleting ? "Deleting…" : "Delete everything"}
             </button>
           </div>
         </Modal>
