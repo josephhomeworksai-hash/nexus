@@ -33,6 +33,11 @@ Todo (GitHub, Vercel, Supabase, Google Cloud, Stripe, OpenAI) se crea con la cue
 de Joseph ("Homework Joseph AI"). En GitHub es `josephhomeworksai-hash`; los commits usan su
 dirección noreply de GitHub.
 
+- **Vercel:** proyecto `nexus` en el equipo `josephhomeworksai-9089` (plan Hobby).
+  URL de producción: https://nexus-ashy-sigma-pids70lfrk.vercel.app
+- **Vercel CLI:** en esta computadora la sesión por defecto es la cuenta personal. Para NEXUS usar
+  SIEMPRE `--global-config ~/.vercel-nexus` (ej. `vercel env pull .env.local --global-config ~/.vercel-nexus`).
+
 ## Capturas del proceso
 
 Cada paso importante deja una captura en `docs/screenshots/` y una línea en `docs/SCREENSHOTS.md`
