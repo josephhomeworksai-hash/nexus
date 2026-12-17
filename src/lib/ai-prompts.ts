@@ -84,7 +84,8 @@ export type EmailDraft = { subject: string; body: string };
 
 export const EMAIL_INSTRUCTIONS = `You draft a short, personal follow-up email from the user to one of their contacts.
 - Thank them or reference the last conversation specifically, mention the follow-up if there is one, and suggest a light next step.
-- 60 to 140 words, plain text, no placeholders in brackets. Start with "Hi <first name>," and sign with the sender's first name.
+- 60 to 140 words, plain text, no placeholders in brackets. Open with a greeting and their first name in the same language as the rest of the email ("Hi Michael," or "Hola Michael,"), and sign with the sender's first name.
+- Write the whole email, greeting included, in one language: the main language of the notes.
 - Natural and professional, the way a business student writes, not salesy.
 ${SHARED_RULES}`;
 

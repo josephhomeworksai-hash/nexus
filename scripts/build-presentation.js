@@ -159,7 +159,7 @@ s.addText("Walk into every meeting prepared", { placeholder: "title" });
 sub(s, "Written by AI from your own notes, on the contact's profile");
 card(s, { x: M, y: 1.95, w: 3.9, h: 2.35, badge: "B", head: "Briefing before a meeting", body: "Who they are, where you left off, what's good to remember and a next step." });
 card(s, { x: M, y: 4.5, w: 3.9, h: 2.35, badge: "@", head: "Follow-up email", body: "A personal draft signed with your name. Edit it, then Open in Gmail." });
-desktopShot(s, "24-contact-profile-1440.png", 4.85, 2.0, 7.9);
+desktopShot(s, "33-ai-briefing-1440.png", 4.85, 2.0, 7.9);
 s.addNotes(`[2:45–3:15] DEMO (Premium): On Michael's profile click "Briefing before a meeting": a short summary from my notes. Then "Draft a follow-up email": a personal draft signed with my name; Open in Gmail and it's ready to send. Every AI call is checked on our server: you must be Premium and under the monthly limit.`);
 
 s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Demo" });

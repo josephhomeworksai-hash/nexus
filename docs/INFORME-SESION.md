@@ -4,17 +4,9 @@ Trabajo hecho sin supervisión, solo en la rama `staging`. No hubo merge ni push
 
 ## Lo que te toca a ti (en orden)
 
-1. **Pegar el SQL en Supabase.**
-   - Archivo: `supabase/migrations/20261217220000_security_hardening.sql`.
-   - Dónde: SQL Editor del proyecto `nexus`.
-   - Qué hace: el navegador ya no puede escribir en `ai_usage` (solo el servidor) y pone límites de largo a los textos.
-   - Sin pegarlo la app funciona igual; es una capa extra de seguridad.
-2. **OpenAI.**
-   - Entra en https://platform.openai.com con la cuenta de tareas.
-   - Carga unos $5 de crédito y pon un límite de gasto mensual de unos $10.
-   - Crea una clave de proyecto "NEXUS" y cópiala.
-   - En la próxima sesión di "copiada": la mando a Vercel (`OPENAI_API_KEY`, 3 entornos) con el método del portapapeles, sin verla.
-   - Después vacía el portapapeles. Todavía puede tener la clave de Stripe de antes.
+1. ✅ **SQL pegado en Supabase** (migración de seguridad).
+2. ✅ **OpenAI conectado** (17 dic, 16:36). Proyecto "NEXUS" en OpenAI y clave "NEXUS Vercel" (no vence, límite fijo de $10 al mes), cargada en los 3 entornos de Vercel sin mostrarse.
+   - **Vacía el portapapeles:** todavía tiene la clave. Basta con copiar cualquier otro texto.
 3. **Grabar la nota de voz de prueba** en http://localhost:3000/contacts/new (o en la URL de Vercel):
    1. Pulsa el micrófono morado.
    2. Acepta el permiso del micrófono.
@@ -69,12 +61,19 @@ Trabajo hecho sin supervisión, solo en la rama `staging`. No hubo merge ni push
 - Las cabeceras de seguridad llegan en cada respuesta.
 - Capturas de todas las pantallas a 1440 y 375 px.
 
+## Prueba con OpenAI real (después de cargar la clave)
+
+- Tu cuenta tiene `gpt-6-luna`, `gpt-transcribe` y los de respaldo.
+- **Nota de voz → contacto:** generé un audio en español con la voz de la Mac ("Ayer conocí a Daniela Rojas en un coffee chat de Morgan Stanley…"). En unos 6 s devolvió:
+  - nombre, empresa, rol y ciudad;
+  - el área "Investment Banking";
+  - el café con fecha de **ayer** (16 dic);
+  - los puntos clave ("le gusta el pádel") y el seguimiento ("mandarle mi CV").
+- **Briefing y mail** de Michael Torres: correctos y basados en sus notas (capturas 33 y 34). El mail está firmado "Joseph".
+- **Arreglo:** el mail empezaba con "Hi Michael," y seguía en español. Ahora todo el mail va en un solo idioma.
+
 ## Qué NO pude probar
 
-- **Nada con OpenAI real:** falta la clave. No pude confirmar con tu cuenta que existan los modelos `gpt-6-luna` y `gpt-transcribe`.
-  - Los tomé de la documentación de OpenAI de hoy.
-  - Si alguno no existe, el código prueba solo uno de respaldo (`gpt-6.2-sol`, `whisper-1`).
-  - También se pueden cambiar sin tocar código con las variables `OPENAI_TEXT_MODEL` y `OPENAI_TRANSCRIBE_MODEL`.
 - **La grabación con el micrófono:** el navegador pide permiso y eso solo lo puede aceptar una persona.
 - **Borrar una cuenta de verdad:** el modo automático bloqueó la llamada sobre la cuenta de tareas, con razón, y no creé cuentas de prueba para borrarlas. Revisé el código y los 401, pero el borrado completo está sin probar.
   - Para probarlo: entra con una cuenta de Google de prueba (no la de tareas), crea un contacto con foto y bórrala en Settings.

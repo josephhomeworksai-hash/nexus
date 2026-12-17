@@ -36,7 +36,8 @@ Todo es real (login, datos, fotos, pagos, AI y borrar cuenta). La AI espera la c
   `src/lib/ai-guard.ts` (sesión, Premium, límites del mes: 100 notas de voz y 200 briefings+mails; registra en `ai_usage`
   con la clave secreta), `src/lib/ai-prompts.ts` (instrucciones y esquemas JSON estrictos). Rutas `/api/ai/voice-contact`,
   `/api/ai/voice-interaction`, `/api/ai/briefing`, `/api/ai/email`. `voice.tsx` graba con el micrófono (máx. 4:00); el audio
-  no se guarda. Sin clave, las rutas responden 503 con un mensaje claro. **Aún no probado con OpenAI real.**
+  no se guarda. Sin clave, las rutas responden 503. ✅ (17 dic) Probado con OpenAI real (proyecto "NEXUS" en OpenAI,
+  clave "NEXUS Vercel" con límite de $10/mes, en los 3 entornos de Vercel): voz, briefing y mail.
 - **Borrar cuenta:** `DELETE /api/account` (pide `{"confirm":"DELETE"}`): cancela la suscripción en Stripe, borra fotos y el
   usuario; las tablas se borran en cascada. No probado de punta a punta (no se borró la cuenta de tareas).
 - **Admin:** números reales desde `/api/admin/stats` (solo `ADMIN_EMAILS`; nunca contactos ni notas).
@@ -96,7 +97,7 @@ Siguiente, en este orden:
    cancelar → Free, firma falsa rechazada (400), aviso repetido sin efecto. **Al hacer el PR a `main`:** activar el
    webhook de producción (`stripe webhook_endpoints update we_1UnlrICZ7fm6GflAk4iCUA1O --disabled=false`) y probar
    un pago en la URL de Vercel.
-7. ✅ (17 dic) OpenAI programado. Falta: `OPENAI_API_KEY` en Vercel (3 entornos, método del portapapeles) y probar con una nota real.
+7. ✅ (17 dic) OpenAI conectado y probado (`OPENAI_API_KEY` en los 3 entornos). Falta solo grabar una nota con el micrófono.
 8. ✅ Botón "Mockup" quitado. ✅ Auditoría (17 dic). PR `staging` → `main` abierto, sin juntar.
 9. ✅ `docs/DESIGN.md` y `docs/NEXUS-presentation.pptx` (notas del orador = guion). Falta: el video ≤ 5 min.
    Resumen de la sesión del 17 dic: `docs/INFORME-SESION.md`.
