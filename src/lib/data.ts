@@ -85,13 +85,29 @@ export const EMPTY_CONTACT: Omit<Contact, "id"> = {
 };
 
 // Today in the user's local time (dates are stored as plain YYYY-MM-DD).
-const now = new Date();
-export const TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-export const TODAY_ISO = [
-  TODAY.getFullYear(),
-  String(TODAY.getMonth() + 1).padStart(2, "0"),
-  String(TODAY.getDate()).padStart(2, "0"),
-].join("-");
+// Functions, not constants: a tab left open past midnight must move on to the new day.
+export function today() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+export function todayIso() {
+  const d = today();
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+}
+
+// Longest text the database accepts for each field (supabase/migrations/*_security_hardening.sql).
+// The forms stop typing there, so a save is never refused for being too long.
+export const MAX_LEN = {
+  firstName: 100, lastName: 100, company: 150, role: 150, city: 100, relationship: 300,
+  howWeMet: 2000, keyPoints: 2000, nextFollowUp: 1000, email: 254, linkedin: 300, phone: 50,
+  place: 200, notes: 5000, area: 60,
+} as const;
+export const clip = (text: string, max: number) => (text.length > max ? text.slice(0, max).trimEnd() : text);
+
+/** Adds key points to the existing ones, without going past what the database accepts. */
+export function appendKeyPoints(existing: string, add: string[]) {
+  return clip([existing.trim(), ...add.map((k) => k.trim())].filter(Boolean).join(" · "), MAX_LEN.keyPoints);
+}
 
 
 export const VOICE_LIMIT = 100;
@@ -105,7 +121,7 @@ export function fmtDate(iso: string) {
   return parseDate(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 export function daysSince(iso: string) {
-  return Math.round((TODAY.getTime() - parseDate(iso).getTime()) / 86400000);
+  return Math.round((today().getTime() - parseDate(iso).getTime()) / 86400000);
 }
 export function agoLabel(iso: string) {
   const d = daysSince(iso);

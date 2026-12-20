@@ -1,6 +1,6 @@
 // Follow-up email draft, signed with the user's name. The user edits it and Gmail opens with it filled in.
 import { NextResponse } from "next/server";
-import { aiFailed, clientToday, guardAi, isUuid, logAiUsage } from "@/lib/ai-guard";
+import { aiFailed, clientToday, guardAi, settleAi, isUuid, type AiContext } from "@/lib/ai-guard";
 import {
   EMAIL_INSTRUCTIONS, clip, describeContact, emailSchema, loadContactForAi, type EmailDraft,
 } from "@/lib/ai-prompts";
@@ -11,6 +11,10 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const ctx = await guardAi("email_draft");
   if (ctx instanceof NextResponse) return ctx;
+  return settleAi(ctx, () => handle(request, ctx));
+}
+
+async function handle(request: Request, ctx: AiContext) {
 
   const body = (await request.json().catch(() => ({}))) as { contactId?: unknown; today?: unknown };
   if (!isUuid(body.contactId)) return NextResponse.json({ error: "Unknown contact." }, { status: 400 });
@@ -27,7 +31,6 @@ export async function POST(request: Request) {
       EMAIL_INSTRUCTIONS,
       `Today is ${clientToday(body.today)}.\nSender's first name: ${sender || "(unknown, sign off without a name)"}\n\nRecipient:\n${describeContact(contact)}`,
     );
-    await logAiUsage(ctx.user.id, "email_draft");
     return NextResponse.json({ subject: clip(e.subject, 150), body: clip(e.body, 2500) });
   } catch (err) {
     return aiFailed(err);

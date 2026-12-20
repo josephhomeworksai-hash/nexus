@@ -1,6 +1,6 @@
 // Briefing before a meeting, written from the user's own notes on one of their contacts.
 import { NextResponse } from "next/server";
-import { aiFailed, clientToday, guardAi, isUuid, logAiUsage } from "@/lib/ai-guard";
+import { aiFailed, clientToday, guardAi, settleAi, isUuid, type AiContext } from "@/lib/ai-guard";
 import {
   BRIEFING_INSTRUCTIONS, briefingSchema, clip, describeContact, loadContactForAi, type Briefing,
 } from "@/lib/ai-prompts";
@@ -11,6 +11,10 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const ctx = await guardAi("briefing");
   if (ctx instanceof NextResponse) return ctx;
+  return settleAi(ctx, () => handle(request, ctx));
+}
+
+async function handle(request: Request, ctx: AiContext) {
 
   const body = (await request.json().catch(() => ({}))) as { contactId?: unknown; today?: unknown };
   if (!isUuid(body.contactId)) return NextResponse.json({ error: "Unknown contact." }, { status: 400 });
@@ -24,7 +28,6 @@ export async function POST(request: Request) {
       BRIEFING_INSTRUCTIONS,
       `Today is ${clientToday(body.today)}.\n\n${describeContact(contact)}`,
     );
-    await logAiUsage(ctx.user.id, "briefing");
     return NextResponse.json({
       whoTheyAre: clip(b.whoTheyAre),
       whereYouLeftOff: clip(b.whereYouLeftOff),

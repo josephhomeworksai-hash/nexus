@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  EMPTY_CONTACT, INTERACTION_TYPES, TODAY_ISO, fullName, hasContactInfo,
+  EMPTY_CONTACT, INTERACTION_TYPES, MAX_LEN, appendKeyPoints, fullName, hasContactInfo, todayIso,
   type Contact, type InteractionType,
 } from "@/lib/data";
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, preparePhoto } from "@/lib/photo";
@@ -43,7 +43,7 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
   const editing = Boolean(existing);
 
   const [f, setF] = useState<Draft>(existing ? { ...existing } : { ...EMPTY_CONTACT });
-  const [first, setFirst] = useState({ date: TODAY_ISO, type: "Coffee" as InteractionType, place: "", notes: "" });
+  const [first, setFirst] = useState({ date: todayIso(), type: "Coffee" as InteractionType, place: "", notes: "" });
   const [recording, setRecording] = useState(Boolean(startWithVoice) && plan === "premium" && !editing);
   const [aiDraft, setAiDraft] = useState(false);
   const [aiUpdated, setAiUpdated] = useState<string[] | null>(null);
@@ -51,6 +51,7 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
   const [nameError, setNameError] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const [photoBlob, setPhotoBlob] = useState<Blob | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setF((p) => ({ ...p, [k]: v }));
 
@@ -83,7 +84,7 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
     const known = f.keyPoints.toLowerCase();
     const newPoints = u.keyPointsToAdd.filter((k) => !known.includes(k.toLowerCase()));
     if (newPoints.length) {
-      next.keyPoints = [f.keyPoints.trim(), ...newPoints].filter(Boolean).join(" · ");
+      next.keyPoints = appendKeyPoints(f.keyPoints, newPoints);
       changed.push("Key points");
     }
     const newAreas = u.areasToAdd.filter((a) => !f.areas.includes(a));
@@ -112,11 +113,13 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
   };
 
   const save = () => {
+    if (saving) return; // a double tap must not save the contact twice
     if (!f.firstName.trim()) {
       setNameError(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
+    setSaving(true);
     if (existing) {
       updateContact(existing.id, f, photoBlob ?? undefined);
       showToast("Changes saved");
@@ -212,16 +215,16 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
             <input
               className="input"
               style={nameError ? { borderColor: "var(--color-danger)" } : undefined}
-              value={f.firstName}
+              value={f.firstName} maxLength={MAX_LEN.firstName}
               onChange={(e) => { set("firstName", e.target.value); setNameError(false); }}
               placeholder="Daniel"
             />
             {nameError && <span className="mt-1.5 block text-xs text-danger">A name is the only thing we need to save this contact.</span>}
           </Field>
-          <Field label="Last name"><input className="input" value={f.lastName} onChange={(e) => set("lastName", e.target.value)} placeholder="Katz" /></Field>
-          <Field label="Company"><input className="input" value={f.company} onChange={(e) => set("company", e.target.value)} placeholder="Goldman Sachs" /></Field>
-          <Field label="Role"><input className="input" value={f.role} onChange={(e) => set("role", e.target.value)} placeholder="Equities Analyst" /></Field>
-          <Field label="City"><input className="input" value={f.city} onChange={(e) => set("city", e.target.value)} placeholder="New York" /></Field>
+          <Field label="Last name"><input className="input" value={f.lastName} maxLength={MAX_LEN.lastName} onChange={(e) => set("lastName", e.target.value)} placeholder="Katz" /></Field>
+          <Field label="Company"><input className="input" value={f.company} maxLength={MAX_LEN.company} onChange={(e) => set("company", e.target.value)} placeholder="Goldman Sachs" /></Field>
+          <Field label="Role"><input className="input" value={f.role} maxLength={MAX_LEN.role} onChange={(e) => set("role", e.target.value)} placeholder="Equities Analyst" /></Field>
+          <Field label="City"><input className="input" value={f.city} maxLength={MAX_LEN.city} onChange={(e) => set("city", e.target.value)} placeholder="New York" /></Field>
         </div>
 
         {/* Areas */}
@@ -231,11 +234,11 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
         </div>
 
         <Field label="Relationship to me" hint="In your own words: “friend”, “friend of a friend of Joel”, “met at a BCG conference”.">
-          <input className="input" value={f.relationship} onChange={(e) => set("relationship", e.target.value)} />
+          <input className="input" value={f.relationship} maxLength={MAX_LEN.relationship} onChange={(e) => set("relationship", e.target.value)} />
         </Field>
-        <Field label="How we met"><textarea className="input" rows={2} value={f.howWeMet} onChange={(e) => set("howWeMet", e.target.value)} /></Field>
+        <Field label="How we met"><textarea className="input" rows={2} value={f.howWeMet} maxLength={MAX_LEN.howWeMet} onChange={(e) => set("howWeMet", e.target.value)} /></Field>
         <Field label="Key points" hint="What they like, interests, family, goals.">
-          <textarea className="input" rows={3} value={f.keyPoints} onChange={(e) => set("keyPoints", e.target.value)} />
+          <textarea className="input" rows={3} value={f.keyPoints} maxLength={MAX_LEN.keyPoints} onChange={(e) => set("keyPoints", e.target.value)} />
         </Field>
       </div>
 
@@ -244,13 +247,13 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
         <h2 className="font-semibold">Contact info</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={<span className="flex items-center gap-2">Email {verify.email && <VerifyTag onClick={() => setVerify((v) => ({ ...v, email: false }))} />}</span>}>
-            <input className="input" type="email" value={f.email} onChange={(e) => set("email", e.target.value)} placeholder="name@company.com" />
+            <input className="input" type="email" value={f.email} maxLength={MAX_LEN.email} onChange={(e) => set("email", e.target.value)} placeholder="name@company.com" />
           </Field>
           <Field label={<span className="flex items-center gap-2">Phone {verify.phone && <VerifyTag onClick={() => setVerify((v) => ({ ...v, phone: false }))} />}</span>}>
-            <input className="input" type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} placeholder="(212) 555-0100" />
+            <input className="input" type="tel" value={f.phone} maxLength={MAX_LEN.phone} onChange={(e) => set("phone", e.target.value)} placeholder="(212) 555-0100" />
           </Field>
         </div>
-        <Field label="LinkedIn"><input className="input" value={f.linkedin} onChange={(e) => set("linkedin", e.target.value)} placeholder="linkedin.com/in/…" /></Field>
+        <Field label="LinkedIn"><input className="input" value={f.linkedin} maxLength={MAX_LEN.linkedin} onChange={(e) => set("linkedin", e.target.value)} placeholder="linkedin.com/in/…" /></Field>
         {(verify.email || verify.phone) && (
           <p className="text-xs text-warn">Dictated emails and phone numbers are easy to get wrong. Check them, then tap “Verify” to confirm.</p>
         )}
@@ -267,27 +270,27 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
         <div className="card mt-5 space-y-4 p-5 sm:p-7">
           <h2 className="font-semibold">First interaction <span className="text-sm font-normal text-dim">· optional</span></h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Date"><input className="input" type="date" value={first.date} max={TODAY_ISO} onChange={(e) => setFirst({ ...first, date: e.target.value })} /></Field>
+            <Field label="Date"><input className="input" type="date" required value={first.date} max={todayIso()} onChange={(e) => setFirst({ ...first, date: e.target.value || todayIso() })} /></Field>
             <Field label="Type">
               <select className="input" value={first.type} onChange={(e) => setFirst({ ...first, type: e.target.value as InteractionType })}>
                 {INTERACTION_TYPES.map((t) => <option key={t}>{t}</option>)}
               </select>
             </Field>
           </div>
-          <Field label="Place"><input className="input" value={first.place} onChange={(e) => setFirst({ ...first, place: e.target.value })} /></Field>
-          <Field label="What we talked about"><textarea className="input" rows={3} value={first.notes} onChange={(e) => setFirst({ ...first, notes: e.target.value })} /></Field>
+          <Field label="Place"><input className="input" value={first.place} maxLength={MAX_LEN.place} onChange={(e) => setFirst({ ...first, place: e.target.value })} /></Field>
+          <Field label="What we talked about"><textarea className="input" rows={3} value={first.notes} maxLength={MAX_LEN.notes} onChange={(e) => setFirst({ ...first, notes: e.target.value })} /></Field>
         </div>
       )}
 
       {/* Follow-up */}
       <div className="card mt-5 grid gap-4 p-5 sm:grid-cols-[1fr_180px] sm:p-7">
-        <Field label="Next follow-up"><input className="input" value={f.nextFollowUp} onChange={(e) => set("nextFollowUp", e.target.value)} placeholder="Send my resume, ask for a coffee…" /></Field>
+        <Field label="Next follow-up"><input className="input" value={f.nextFollowUp} maxLength={MAX_LEN.nextFollowUp} onChange={(e) => set("nextFollowUp", e.target.value)} placeholder="Send my resume, ask for a coffee…" /></Field>
         <Field label="By"><input className="input" type="date" value={f.followUpDate} onChange={(e) => set("followUpDate", e.target.value)} /></Field>
       </div>
 
       <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Link href={backHref} className="btn btn-lg">Cancel</Link>
-        <button className="btn btn-primary btn-lg" onClick={save}>
+        <button className="btn btn-primary btn-lg" onClick={save} disabled={saving}>
           <Icon name="check" /> {editing ? "Save changes" : aiDraft ? "Approve & save" : "Save contact"}
         </button>
       </div>

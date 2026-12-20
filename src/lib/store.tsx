@@ -9,7 +9,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createClient } from "./supabase/client";
-import type { Contact, Interaction, Plan } from "./data";
+import { MAX_LEN, clip, todayIso, type Contact, type Interaction, type Plan } from "./data";
 import {
   CONTACT_COLUMNS, INTERACTION_COLUMNS, toContact, toContactColumns, toInteraction,
   type AreaRow, type ContactAreaRow, type ContactRow, type InteractionRow,
@@ -17,6 +17,9 @@ import {
 
 interface Store {
   loaded: boolean;
+  /** The first load failed: show a retry instead of an empty portfolio. */
+  loadError: boolean;
+  reload: () => void;
   contacts: Contact[];
   plan: Plan;
   customAreas: string[];
@@ -42,6 +45,12 @@ export function useStore() {
 }
 
 const key = (name: string) => name.trim().toLowerCase();
+
+// An interaction as the database stores it: a date is required, and text stays within its limits.
+const toInteractionColumns = (i: Omit<Interaction, "id">) => ({
+  date: i.date || todayIso(), type: i.type, place: clip(i.place, MAX_LEN.place), notes: clip(i.notes, MAX_LEN.notes),
+  source: i.source,
+});
 const BUCKET = "contact-photos";
 const LINK_SECONDS = 60 * 60;
 
@@ -49,6 +58,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const supabase = useMemo(() => createClient(), []);
   const [userId, setUserId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [plan, setPlan] = useState<Plan>("free");
   const [areaRows, setAreaRows] = useState<AreaRow[]>([]);
@@ -76,7 +86,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ]);
     const failed = [profile, areas, rows, links, interactions].find((r) => r.error);
     if (failed) {
-      showToast("Couldn't load your portfolio. Check your connection and reload.");
+      setLoadError(true);
       setLoaded(true);
       return;
     }
@@ -104,6 +114,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       for (const l of links ?? []) if (l.path && l.signedUrl) photoUrls.set(l.path, l.signedUrl);
     }
 
+    setLoadError(false);
     setAreaRows(areaList);
     setPlan(profile.data?.plan === "premium" ? "premium" : "free");
     setContacts(
@@ -112,7 +123,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ),
     );
     setLoaded(true);
-  }, [supabase, showToast]);
+  }, [supabase]);
 
   // Re-reads only the plan, e.g. after returning from Stripe Checkout or the portal.
   const refreshPlan = useCallback(async (): Promise<Plan> => {
@@ -137,6 +148,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           setAreaRows([]);
           setPlan("free");
           setLoaded(false);
+          setLoadError(false);
           areaIds.current = new Map();
           photoPaths.current = new Map();
         }
@@ -174,17 +186,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [supabase, userId],
   );
 
+  // Links a contact to its areas, touching only what changed: new ones are added first and removed ones
+  // deleted after, so a failed save never leaves the contact with no areas at all.
   const saveAreas = useCallback(
-    async (contactId: string, names: string[], replace: boolean) => {
-      if (replace) {
-        const { error } = await supabase.from("contact_areas").delete().eq("contact_id", contactId);
-        if (error) throw error;
-      }
-      const ids = await ensureAreaIds(names);
+    async (contactId: string, names: string[], before: string[] = []) => {
+      const had = new Set(before.map(key));
+      const keep = new Set(names.map(key));
+      const added = names.filter((n) => !had.has(key(n)));
+      const removed = before.filter((n) => !keep.has(key(n)));
+      const ids = await ensureAreaIds(added);
       if (ids.length) {
         const { error } = await supabase
           .from("contact_areas")
           .insert(ids.map((area_id) => ({ contact_id: contactId, area_id })));
+        if (error) throw error;
+      }
+      const removedIds = removed.map((n) => areaIds.current.get(key(n))).filter((id): id is string => Boolean(id));
+      if (removedIds.length) {
+        const { error } = await supabase
+          .from("contact_areas")
+          .delete()
+          .eq("contact_id", contactId)
+          .in("area_id", removedIds);
         if (error) throw error;
       }
     },
@@ -215,24 +238,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Store>(
     () => ({
       loaded,
+      loadError,
+      reload: () => {
+        setLoaded(false);
+        void load();
+      },
       contacts,
       plan,
       customAreas,
       refreshPlan,
       addContact: (c, photo) => {
         const id = crypto.randomUUID();
-        const interactions = c.interactions.map((i) => ({ ...i, id: crypto.randomUUID() }));
+        const interactions = c.interactions.map((i) => ({ ...i, date: i.date || todayIso(), id: crypto.randomUUID() }));
         setContacts((prev) => [{ ...c, id, interactions }, ...prev]);
         void (async () => {
           try {
             const { error } = await supabase.from("contacts").insert({ id, ...toContactColumns(c) });
             if (error) throw error;
-            await saveAreas(id, c.areas, false);
+            await saveAreas(id, c.areas);
             if (interactions.length) {
               const { error: e } = await supabase.from("interactions").insert(
-                interactions.map((i) => ({
-                  id: i.id, contact_id: id, date: i.date, type: i.type, place: i.place, notes: i.notes, source: i.source,
-                })),
+                interactions.map((i) => ({ id: i.id, contact_id: id, ...toInteractionColumns(i) })),
               );
               if (e) throw e;
             }
@@ -244,6 +270,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return id;
       },
       updateContact: (id, patch, photo) => {
+        const before = contacts.find((c) => c.id === id)?.areas ?? [];
         setContacts((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch } : c)));
         void (async () => {
           try {
@@ -252,7 +279,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               const { error } = await supabase.from("contacts").update(columns).eq("id", id);
               if (error) throw error;
             }
-            if (patch.areas) await saveAreas(id, patch.areas, true);
+            if (patch.areas) await saveAreas(id, patch.areas, before);
             if (photo) await savePhoto(id, photo);
           } catch {
             saveFailed("your changes");
@@ -276,12 +303,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addInteraction: (contactId, i) => {
         const id = crypto.randomUUID();
         setContacts((prev) =>
-          prev.map((c) => (c.id === contactId ? { ...c, interactions: [...c.interactions, { ...i, id }] } : c)),
+          prev.map((c) => (c.id === contactId ? { ...c, interactions: [...c.interactions, { ...i, date: i.date || todayIso(), id }] } : c)),
         );
         void (async () => {
-          const { error } = await supabase.from("interactions").insert({
-            id, contact_id: contactId, date: i.date, type: i.type, place: i.place, notes: i.notes, source: i.source,
-          });
+          const { error } = await supabase.from("interactions").insert({ id, contact_id: contactId, ...toInteractionColumns(i) });
           if (error) saveFailed("this interaction");
         })();
       },
@@ -294,7 +319,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toast,
       showToast,
     }),
-    [loaded, contacts, plan, customAreas, upgradeOpen, toast, showToast, supabase, saveAreas, ensureAreaIds, saveFailed, savePhoto, refreshPlan],
+    [loaded, loadError, load, contacts, plan, customAreas, upgradeOpen, toast, showToast, supabase, saveAreas, ensureAreaIds, saveFailed, savePhoto, refreshPlan],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

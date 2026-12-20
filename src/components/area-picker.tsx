@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AREA_GROUPS } from "@/lib/data";
+import { AREA_GROUPS, MAX_LEN, clip } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { Icon } from "./icons";
 
@@ -45,7 +45,7 @@ export function AreaPicker({ value, onChange }: { value: string[]; onChange: (ar
   const remove = (a: string) => onChange(value.filter((x) => x !== a));
 
   const addOwn = (name: string) => {
-    const clean = name.trim();
+    const clean = clip(name.trim(), MAX_LEN.area);
     if (!clean) return;
     const known = [...AREA_GROUPS.flatMap((g) => g.areas), ...customAreas].find((a) => a.toLowerCase() === clean.toLowerCase());
     if (!known) addCustomArea(clean);
@@ -109,6 +109,7 @@ export function AreaPicker({ value, onChange }: { value: string[]; onChange: (ar
                     ref={otherInput}
                     className="input !min-h-9"
                     value={other}
+                    maxLength={MAX_LEN.area}
                     onChange={(e) => setOther(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addOwn(other); } }}
                     placeholder="Write your own area"

@@ -1,7 +1,7 @@
 // Voice note → changes to an existing contact's details (contact info, key points, areas…).
 // Nothing is saved here: the edit form shows the changes for the user to review. The audio is never stored.
 import { NextResponse } from "next/server";
-import { aiFailed, clientToday, guardAi, isUuid, logAiUsage, readAudio } from "@/lib/ai-guard";
+import { aiFailed, clientToday, guardAi, settleAi, isUuid, readAudio, type AiContext } from "@/lib/ai-guard";
 import {
   CONTACT_UPDATE_INSTRUCTIONS, clip, cleanDate, contactUpdateSchema, describeContact,
   loadContactForAi, type ContactUpdate,
@@ -14,6 +14,10 @@ export async function POST(request: Request) {
   // Counts as a voice note against the same monthly limit.
   const ctx = await guardAi("voice_contact");
   if (ctx instanceof NextResponse) return ctx;
+  return settleAi(ctx, () => handle(request, ctx));
+}
+
+async function handle(request: Request, ctx: AiContext) {
 
   const form = await request.formData().catch(() => null);
   if (!form) return NextResponse.json({ error: "No recording received." }, { status: 400 });
@@ -45,7 +49,6 @@ export async function POST(request: Request) {
       CONTACT_UPDATE_INSTRUCTIONS,
       `Today is ${today}.\n\nThe contact as saved now:\n${describeContact(contact)}\n${contactInfo}\n\nVoice note transcript:\n${transcript}`,
     );
-    await logAiUsage(ctx.user.id, "voice_contact");
 
     const allowed = new Set(areaNames);
     return NextResponse.json({
