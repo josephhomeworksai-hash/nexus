@@ -89,8 +89,8 @@ Siguiente, en este orden:
    producción y previews (`https://nexus-*-josephhomeworksai-9089.vercel.app/**`).
    ✅ App de Google **En producción** (17 dic): marca completa (inicio, `/privacy`, `/terms`), cualquier cuenta de Google
    puede entrar; solo pide nombre y email, así que no necesita verificación. ✅ Código hecho y probado en localhost.
-   Pendiente: añadir los Gmail del equipo a `ADMIN_EMAILS`. **Antes de entregar: rotar el Client secret** (se vio
-   en una captura del chat).
+   ✅ (19 dic) `ADMIN_EMAILS` con los 3 Gmail del equipo (3 entornos). ✅ (19 dic) Client secret de Google rotado
+   (el nuevo está en Supabase; login probado en producción).
 5. ✅ (17 dic) Supabase Storage para fotos de contactos. Probado: subir, recargar, cambiar (borra la anterior), borrar
    con el contacto, y sin enlace firmado no se abre. Google ahora siempre muestra "Selecciona una cuenta".
 6. ✅ (17 dic) Stripe en modo test (Módulo 3 · 3.2–3.4). Probado en localhost: pago con 4242 → Premium, portal,
