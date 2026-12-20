@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   EMPTY_CONTACT, INTERACTION_TYPES, MAX_LEN, appendKeyPoints, fullName, hasContactInfo, todayIso,
   type Contact, type InteractionType,
@@ -52,6 +52,8 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
   const [photoError, setPhotoError] = useState("");
   const [photoBlob, setPhotoBlob] = useState<Blob | null>(null);
   const [saving, setSaving] = useState(false);
+  // Set at once (not on the next render), so even taps a few milliseconds apart only save once.
+  const savingRef = useRef(false);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setF((p) => ({ ...p, [k]: v }));
 
@@ -113,12 +115,13 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
   };
 
   const save = () => {
-    if (saving) return; // a double tap must not save the contact twice
+    if (savingRef.current) return; // a double tap must not save the contact twice
     if (!f.firstName.trim()) {
       setNameError(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
+    savingRef.current = true;
     setSaving(true);
     if (existing) {
       updateContact(existing.id, f, photoBlob ?? undefined);
