@@ -35,7 +35,7 @@ Todo es real (login, datos, fotos, pagos, AI y borrar cuenta). La AI espera la c
   `OPENAI_TRANSCRIBE_MODEL`; por defecto `gpt-6-luna` y `gpt-transcribe`, con respaldo si la cuenta no tiene el modelo),
   `src/lib/ai-guard.ts` (sesión, Premium, límites del mes: 100 notas de voz y 200 briefings+mails; registra en `ai_usage`
   con la clave secreta), `src/lib/ai-prompts.ts` (instrucciones y esquemas JSON estrictos). Rutas `/api/ai/voice-contact`,
-  `/api/ai/voice-interaction`, `/api/ai/briefing`, `/api/ai/email`. `voice.tsx` graba con el micrófono (máx. 4:00); el audio
+  `/api/ai/voice-interaction`, `/api/ai/voice-update` (botón en Edit contact: cambia solo lo que dices y agrega key points), `/api/ai/briefing`, `/api/ai/email`. `voice.tsx` graba con el micrófono (máx. 4:00); el audio
   no se guarda. Sin clave, las rutas responden 503. ✅ (17 dic) Probado con OpenAI real (proyecto "NEXUS" en OpenAI,
   clave "NEXUS Vercel" con límite de $10/mes, en los 3 entornos de Vercel): voz, briefing y mail.
 - **Borrar cuenta:** `DELETE /api/account` (pide `{"confirm":"DELETE"}`): cancela la suscripción en Stripe, borra fotos y el

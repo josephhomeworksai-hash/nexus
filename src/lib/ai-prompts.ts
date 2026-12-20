@@ -89,6 +89,34 @@ export const EMAIL_INSTRUCTIONS = `You draft a short, personal follow-up email f
 - Natural and professional, the way a business student writes, not salesy.
 ${SHARED_RULES}`;
 
+/* ---------- Voice note → changes to an existing contact's details ---------- */
+
+export function contactUpdateSchema(areaNames: string[]) {
+  return object({
+    firstName: str, lastName: str, company: str, role: str, city: str,
+    relationship: str, howWeMet: str,
+    email: str, linkedin: str, phone: str,
+    nextFollowUp: str, followUpDate: str,
+    keyPointsToAdd: { type: "array", items: str },
+    areasToAdd: { type: "array", items: areaNames.length ? { type: "string", enum: areaNames } : str },
+  });
+}
+
+export type ContactUpdate = {
+  firstName: string; lastName: string; company: string; role: string; city: string;
+  relationship: string; howWeMet: string; email: string; linkedin: string; phone: string;
+  nextFollowUp: string; followUpDate: string; keyPointsToAdd: string[]; areasToAdd: string[];
+};
+
+export const CONTACT_UPDATE_INSTRUCTIONS = `You update a contact the user already saved in a personal CRM, from a voice note.
+You get the contact as it is now and what the user just said about them.
+- For each field, return the NEW value only if the user says something new or different about it. Otherwise return an empty string. Never repeat a value that is already saved.
+- keyPointsToAdd: new short facts worth remembering (interests, family, goals), each a few words. Do not repeat key points already saved.
+- areasToAdd: only new fields this person works in, from the allowed list.
+- nextFollowUp / followUpDate: only if the user says what to do next or when.
+- email and phone: copy exactly what was said; the user will verify them. Spelled-out emails ("joel aserraf at gmail dot com") become a normal address.
+${SHARED_RULES}`;
+
 /* ---------- Reading a contact the user owns (RLS keeps it to their own rows) ---------- */
 
 export async function loadContactForAi(supabase: SupabaseClient, contactId: string) {
