@@ -203,7 +203,26 @@ s.addText("NEXUS fills in", { x: ex.x + 0.3, y: 4.0, w: ex.w - 0.6, h: 0.35, fon
     s.addText(k, { x: ex.x + 0.3, y, w: 1.9, h: 0.32, fontFace: "Calibri", fontSize: 14, color: DIM, margin: 0, isTextBox: true });
     s.addText(v, { x: ex.x + 2.2, y, w: ex.w - 2.5, h: 0.32, fontFace: "Calibri", fontSize: 14, bold: true, color: TEXT, margin: 0, isTextBox: true });
   });
-s.addNotes(`[2:00–2:45] DEMO (Premium): Click "Add contact", then the purple mic. Record: "I met Daniel Katz yesterday at a Goldman Sachs coffee chat in New York, he's an Equities analyst, we talked about the trading desk, follow up next week." Stop. In a few seconds the form is filled in: name, company, role, city, areas, the first conversation dated yesterday. Fix anything, then Save. Mention: audio is never stored, and nothing is saved until you approve. You can also add a voice note to an existing profile the same way.`);
+s.addNotes(`[2:00–2:35] DEMO (Premium): Click "Add contact", then the purple mic. Record: "I met Daniel Katz yesterday at a Goldman Sachs coffee chat in New York, he's an Equities analyst, we talked about the trading desk, follow up next week." Stop. In a few seconds the form is filled in: name, company, role, city, areas, the first conversation dated yesterday. Fix anything, then Save. Mention: audio is never stored, and nothing is saved until you approve.`);
+
+s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Demo" });
+s.addText("Keep every contact up to date by voice", { placeholder: "title" });
+sub(s, "On Edit contact: say what's new, and AI changes only what you mention");
+desktopShot(s, "35-ai-voice-update-1440.png", M, 1.95, 7.6);
+const up = { x: 8.45, w: W - M - 8.45 };
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: up.x, y: 1.95, w: up.w, h: 1.75, rectRadius: 0.12, fill: { color: VIOLET_SOFT }, line: { color: VIOLET_SOFT }, objectName: "update-you-say" });
+iconBadge(s, "LuQuote", up.x + 0.3, 2.2, 0.5);
+s.addText("\"Su nuevo mail es michael.torres@gmail.com, se mudó a Miami y le encanta el golf.\"",
+  { x: up.x + 1.0, y: 2.15, w: up.w - 1.3, h: 1.4, fontFace: "Calibri", fontSize: 15, italic: true, color: TEXT, margin: 0, valign: "top", isTextBox: true });
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: up.x, y: 3.9, w: up.w, h: 2.8, rectRadius: 0.12, fill: { color: CARD }, line: { color: LINE, width: 1 }, objectName: "update-changes" });
+s.addText("NEXUS changes", { x: up.x + 0.3, y: 4.1, w: up.w - 0.6, h: 0.35, fontFace: "Arial", fontSize: 15, bold: true, color: "C4B5FD", margin: 0, isTextBox: true });
+[["Email", "michael.torres@gmail.com"], ["City", "New York → Miami"], ["Key points", "+ Le encanta el golf"], ["Everything else", "Unchanged"]]
+  .forEach(([k, v], i) => {
+    const y = 4.6 + i * 0.5;
+    s.addText(k, { x: up.x + 0.3, y, w: up.w - 0.6, h: 0.22, fontFace: "Calibri", fontSize: 12, color: DIM, margin: 0, isTextBox: true });
+    s.addText(v, { x: up.x + 0.3, y: y + 0.2, w: up.w - 0.6, h: 0.26, fontFace: "Calibri", fontSize: 14, bold: true, color: TEXT, margin: 0, isTextBox: true });
+  });
+s.addNotes(`[2:35–2:55] DEMO (Premium): Open Michael's profile, click Edit, then "Update with a voice note". Say: "His new email is michael.torres@gmail.com, he moved to Miami and he loves golf." NEXUS changes only what you mentioned: the email, the city, and adds a key point, without touching anything else. The banner lists what changed; review and Save changes.`);
 
 s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Demo" });
 s.addText("Walk into every meeting prepared", { placeholder: "title" });
@@ -211,14 +230,14 @@ sub(s, "Written by AI from your own notes, on the contact's profile");
 card(s, { x: M, y: 1.95, w: 3.9, h: 2.35, badge: "B", head: "Briefing before a meeting", body: "Who they are, where you left off, what's good to remember and a next step." });
 card(s, { x: M, y: 4.5, w: 3.9, h: 2.35, badge: "@", head: "Follow-up email", body: "A personal draft signed with your name. Edit it, then Open in Gmail." });
 desktopShot(s, "33-ai-briefing-1440.png", 4.85, 2.0, 7.9);
-s.addNotes(`[2:45–3:15] DEMO (Premium): On Michael's profile click "Briefing before a meeting": a short summary from my notes. Then "Draft a follow-up email": a personal draft signed with my name; Open in Gmail and it's ready to send. Every AI call is checked on our server: you must be Premium and under the monthly limit.`);
+s.addNotes(`[2:55–3:20] DEMO (Premium): On Michael's profile click "Briefing before a meeting": a short summary from my notes. Then "Draft a follow-up email": a personal draft signed with my name; Open in Gmail and it's ready to send. Every AI call is checked on our server: you must be Premium and under the monthly limit.`);
 
 s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Demo" });
 s.addText("Insights: your network at a glance", { placeholder: "title" });
 sub(s, "People by area, company and city · activity · relationships going cold · upcoming follow-ups");
 desktopShot(s, "26-insights-1440.png", M, 1.95, 7.6);
 phoneShot(s, "26-insights-375.png", 9.3, 1.95, 4.75);
-s.addNotes(`[3:15–3:35] DEMO (Premium): Open Insights. Everything is calculated live from my contacts: by area, company and city, conversations per month, who is going cold. Click "Finance" and the portfolio opens already filtered.`);
+s.addNotes(`[3:20–3:35] DEMO (Premium): Open Insights. Everything is calculated live from my contacts: by area, company and city, conversations per month, who is going cold. Click "Finance" and the portfolio opens already filtered.`);
 
 /* ---------- Business ---------- */
 pres.addSection({ title: "Business" });
