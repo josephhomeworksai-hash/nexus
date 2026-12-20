@@ -28,14 +28,14 @@ Todo es real (login, datos, fotos, pagos, AI y borrar cuenta). La AI espera la c
   `syncSubscription` en `src/lib/stripe.ts` relee la suscripción en Stripe, así que repetir un aviso no duplica nada).
   Stripe CLI en `~/.local/bin/stripe` (Homebrew no funciona en esta Mac), sesión en el sandbox NEXUS. En local:
   `stripe listen --forward-to localhost:3000/api/webhook`. Webhook de producción `we_1UnlrICZ7fm6GflAk4iCUA1O`
-  creado **desactivado** hasta que `main` tenga este código. La clave de Stripe empieza por `rk_test_` (clave
+  ✅ **activado** (19 dic), tras publicar `main`. La clave de Stripe empieza por `rk_test_` (clave
   secreta con permisos, sin operaciones delicadas). Sin Stripe Tax ni emails propios (los recibos los manda Stripe).
 - **Insights (`/insights`):** las estadísticas se calculan en vivo con los contactos reales (sin AI).
 - **AI (OpenAI directo, SDK `openai` fijo):** `src/lib/openai.ts` (cliente, modelos por variable `OPENAI_TEXT_MODEL` /
   `OPENAI_TRANSCRIBE_MODEL`; por defecto `gpt-6-luna` y `gpt-transcribe`, con respaldo si la cuenta no tiene el modelo),
   `src/lib/ai-guard.ts` (sesión, Premium, límites del mes: 100 notas de voz y 200 briefings+mails; registra en `ai_usage`
   con la clave secreta), `src/lib/ai-prompts.ts` (instrucciones y esquemas JSON estrictos). Rutas `/api/ai/voice-contact`,
-  `/api/ai/voice-interaction`, `/api/ai/briefing`, `/api/ai/email`. `voice.tsx` graba con el micrófono (máx. 4:00); el audio
+  `/api/ai/voice-interaction`, `/api/ai/voice-update` (botón en Edit contact: cambia solo lo que dices y agrega key points), `/api/ai/briefing`, `/api/ai/email`. `voice.tsx` graba con el micrófono (máx. 4:00); el audio
   no se guarda. Sin clave, las rutas responden 503. ✅ (17 dic) Probado con OpenAI real (proyecto "NEXUS" en OpenAI,
   clave "NEXUS Vercel" con límite de $10/mes, en los 3 entornos de Vercel): voz, briefing y mail.
 - **Borrar cuenta:** `DELETE /api/account` (pide `{"confirm":"DELETE"}`): cancela la suscripción en Stripe, borra fotos y el
@@ -70,7 +70,7 @@ dirección noreply de GitHub.
 
 Hecho:
 - GitHub: repo público https://github.com/josephhomeworksai-hash/nexus (`main` y `staging`).
-- Vercel: proyecto `nexus` desplegado (mockup) en la URL de arriba; despliega solo con cada push a `main`.
+- Vercel: proyecto `nexus`; despliega solo con cada push a `main`. ✅ (19 dic) PR #1 juntado: la URL pública ya tiene la app real.
 - Supabase: proyecto `nexus` en la organización **Homework-AI**. Tablas creadas (17 dic) con
   `supabase/migrations/20261217050654_init_schema.sql`, pegado en el SQL Editor: profiles, areas (87 predefinidas),
   contacts, contact_areas, interactions, ai_usage + bucket privado `contact-photos`. RLS en todo; sin login no se lee nada.
@@ -89,8 +89,8 @@ Siguiente, en este orden:
    producción y previews (`https://nexus-*-josephhomeworksai-9089.vercel.app/**`).
    ✅ App de Google **En producción** (17 dic): marca completa (inicio, `/privacy`, `/terms`), cualquier cuenta de Google
    puede entrar; solo pide nombre y email, así que no necesita verificación. ✅ Código hecho y probado en localhost.
-   Pendiente: añadir los Gmail del equipo a `ADMIN_EMAILS`. **Antes de entregar: rotar el Client secret** (se vio
-   en una captura del chat).
+   ✅ (19 dic) `ADMIN_EMAILS` con los 3 Gmail del equipo (3 entornos). ✅ (19 dic) Client secret de Google rotado
+   (el nuevo está en Supabase; login probado en producción).
 5. ✅ (17 dic) Supabase Storage para fotos de contactos. Probado: subir, recargar, cambiar (borra la anterior), borrar
    con el contacto, y sin enlace firmado no se abre. Google ahora siempre muestra "Selecciona una cuenta".
 6. ✅ (17 dic) Stripe en modo test (Módulo 3 · 3.2–3.4). Probado en localhost: pago con 4242 → Premium, portal,
@@ -98,7 +98,8 @@ Siguiente, en este orden:
    webhook de producción (`stripe webhook_endpoints update we_1UnlrICZ7fm6GflAk4iCUA1O --disabled=false`) y probar
    un pago en la URL de Vercel.
 7. ✅ (17 dic) OpenAI conectado y probado (`OPENAI_API_KEY` en los 3 entornos). Falta solo grabar una nota con el micrófono.
-8. ✅ Botón "Mockup" quitado. ✅ Auditoría (17 dic). PR `staging` → `main` abierto, sin juntar.
+8. ✅ Botón "Mockup" quitado. ✅ Auditoría (17 dic). ✅ PR #1 `staging` → `main` juntado y webhook de Stripe activado (19 dic).
+   Falta: probar en la URL pública (login, contacto, pago 4242, nota de voz real).
 9. ✅ `docs/DESIGN.md` y `docs/NEXUS-presentation.pptx` (notas del orador = guion). Falta: el video ≤ 5 min.
    Resumen de la sesión del 17 dic: `docs/INFORME-SESION.md`.
 

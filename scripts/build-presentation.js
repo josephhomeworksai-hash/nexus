@@ -1,7 +1,13 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- plain Node script, run outside the app (see docs/INFORME-SESION.md) */
 // Builds docs/NEXUS-presentation.pptx: the demo deck and script for a video of 5 minutes or less.
+// Needs pptxgenjs, sharp, react, react-dom and react-icons (installed outside the app, found through NODE_PATH)
+// and SKILL = the pptx skill's folder. Run: NODE_PATH=<folder>/node_modules SKILL=<skill> node scripts/build-presentation.js
 const path = require("path");
 const pptxgen = require("pptxgenjs");
+const sharp = require("sharp");
+const React = require("react");
+const { renderToStaticMarkup } = require("react-dom/server");
+const Lu = require("react-icons/lu");
 const { applyTheme } = require(process.env.SKILL + "/scripts/apply_theme.js");
 
 const ROOT = "/Users/joseph/Developer/Final Ai";
@@ -82,11 +88,43 @@ function bullets(slide, items, { x, y, w, h, size = 16 }) {
     { x, y, w, h, fontFace: "Calibri", fontSize: size, color: TEXT, valign: "top", margin: 0, isTextBox: true },
   );
 }
+// Lucide icons as PNG (filled in by loadIcons before the slides are built).
+const ICON_NAMES = ["LuHistory", "LuListFilter", "LuMic", "LuGraduationCap", "LuDatabase", "LuGlobe", "LuCreditCard", "LuSparkles", "LuLogIn", "LuImage", "LuGithub", "LuUsers", "LuFileText", "LuVideo", "LuQuote", "LuWandSparkles"];
+const ICON = {};
+async function loadIcons() {
+  for (const n of ICON_NAMES) {
+    const svg = renderToStaticMarkup(React.createElement(Lu[n], { size: 256, color: "#C4B5FD" }));
+    ICON[n] = "image/png;base64," + (await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64");
+  }
+}
+// An icon in a soft violet circle (the deck's badge motif).
+function iconBadge(slide, name, x, y, d = 0.62) {
+  slide.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: VIOLET_SOFT }, line: { color: VIOLET_SOFT } });
+  const p = d * 0.25;
+  slide.addImage({ data: ICON[name], x: x + p, y: y + p, w: d - 2 * p, h: d - 2 * p, altText: "" });
+}
+// Icon + bold heading + one muted line.
+function iconRow(slide, name, { x, y, w, head, body }) {
+  iconBadge(slide, name, x, y);
+  slide.addText(head, { x: x + 0.85, y: y - 0.02, w: w - 0.85, h: 0.36, fontFace: "Arial", fontSize: 17, bold: true, color: TEXT, margin: 0, valign: "top", isTextBox: true });
+  slide.addText(body, { x: x + 0.85, y: y + 0.36, w: w - 0.85, h: 0.5, fontFace: "Calibri", fontSize: 14, color: MUTED, margin: 0, valign: "top", isTextBox: true });
+}
+// Shows part of a screenshot in a fixed box. [pw, ph] = the image's pixel size;
+// fx, fy, fw = left, top and width of the part to show, as fractions of the image.
+function cropShot(slide, file, [pw, ph], box, { fx = 0, fy = 0, fw = 1 } = {}) {
+  const k = box.w / (fw * pw); // inches per pixel
+  slide.addImage({
+    path: SHOT(file), x: box.x, y: box.y, w: pw * k, h: ph * k,
+    sizing: { type: "crop", x: fx * pw * k, y: fy * ph * k, w: box.w, h: box.h },
+    altText: `Screenshot: ${file}`, objectName: `crop-${++shadowN}`,
+  });
+}
 const tag = (slide, text, x, y) => {
   slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 1.9, h: 0.38, rectRadius: 0.19, fill: { color: VIOLET_SOFT }, line: { color: VIOLET_SOFT } });
   slide.addText(text, { x, y, w: 1.9, h: 0.38, fontFace: "Calibri", fontSize: 12, bold: true, color: "C4B5FD", align: "center", valign: "middle", margin: 0, isTextBox: true });
 };
 
+function build() {
 /* ---------- 1. Cover ---------- */
 pres.addSection({ title: "Opening" });
 let s = pres.addSlide({ masterName: "NEXUS Cover", sectionTitle: "Opening" });
@@ -110,13 +148,13 @@ s.addNotes(`[0:20–0:45] When you're building a career in business you meet peo
 /* ---------- 3. Solution ---------- */
 s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Opening" });
 s.addText("A portfolio of people, with context", { placeholder: "title" });
-bullets(s, [
-  "Every contact keeps how you met, what you talked about and what they care about",
-  "Filter by company, area and city to make an introduction in seconds",
-  "With Premium, a 30-second voice note fills in the profile for you",
-  "Built for students: $4.99/month, less than half of Dex (~$12)",
-], { x: M, y: 1.6, w: 5.6, h: 4.2, size: 18 });
-desktopShot(s, "23-portfolio-1440.png", 6.6, 1.55, 6.1);
+[
+  ["LuHistory", "The story of every relationship", "How you met, what you talked about and what they care about"],
+  ["LuListFilter", "The right person in seconds", "Filter by company, area and city before an introduction"],
+  ["LuMic", "Just talk, AI fills it in", "With Premium, a 30-second voice note completes the profile"],
+  ["LuGraduationCap", "Priced for students", "$4.99/month, less than half of Dex (~$12)"],
+].forEach(([ic, head, body], i) => iconRow(s, ic, { x: M, y: 1.75 + i * 1.2, w: 5.6, head, body }));
+desktopShot(s, "23-portfolio-1440.png", 6.6, 1.95, 6.1);
 s.addNotes(`[0:45–1:05] NEXUS turns your network into a portfolio of people. Each contact keeps the story of the relationship. You filter by company, area and city, and with Premium you can capture everything by just talking. And it's priced for students: $4.99 a month.`);
 
 /* ---------- Demo ---------- */
@@ -144,14 +182,27 @@ s.addNotes(`[1:35–2:00] DEMO: Open Michael Torres. At the top: last contact 6 
 s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Demo" });
 s.addText("Premium: create a contact just by talking", { placeholder: "title" });
 sub(s, "Up to 4 minutes, in English, Spanish or both. Nothing is saved until you approve.");
-phoneShot(s, "25-add-contact-375.png", M, 1.95, 4.95);
+phoneShot(s, "25-add-contact-375.png", M, 1.95, 4.85);
 const steps = [
   ["1", "Record", "Say how, when and where you met."],
   ["2", "AI drafts", "OpenAI fills the whole form for you."],
   ["3", "You approve", "Fix anything, then save. Audio is never kept."],
 ];
-steps.forEach(([n, h, b], i) => card(s, { x: 3.35, y: 1.95 + i * 1.7, w: 4.6, h: 1.55, head: `${n}. ${h}`, body: b }));
-desktopShot(s, "25-add-contact-1440.png", 8.25, 1.95, 4.5);
+steps.forEach(([n, h, b], i) => card(s, { x: 3.25, y: 1.95 + i * 1.65, w: 3.85, h: 1.5, head: `${n}. ${h}`, body: b }));
+// Example: what you say → what NEXUS fills in.
+const ex = { x: 7.4, w: W - M - 7.4 };
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: ex.x, y: 1.95, w: ex.w, h: 1.65, rectRadius: 0.12, fill: { color: VIOLET_SOFT }, line: { color: VIOLET_SOFT }, objectName: "you-say" });
+iconBadge(s, "LuQuote", ex.x + 0.3, 2.2, 0.5);
+s.addText("\"I met Daniel Katz yesterday at a Goldman Sachs coffee chat in New York. He's an Equities analyst. Follow up next week.\"",
+  { x: ex.x + 1.0, y: 2.15, w: ex.w - 1.3, h: 1.3, fontFace: "Calibri", fontSize: 15, italic: true, color: TEXT, margin: 0, valign: "top", isTextBox: true });
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: ex.x, y: 3.8, w: ex.w, h: 3.0, rectRadius: 0.12, fill: { color: CARD }, line: { color: LINE, width: 1 }, objectName: "nexus-fills" });
+s.addText("NEXUS fills in", { x: ex.x + 0.3, y: 4.0, w: ex.w - 0.6, h: 0.35, fontFace: "Arial", fontSize: 15, bold: true, color: "C4B5FD", margin: 0, isTextBox: true });
+[["Name", "Daniel Katz"], ["Company", "Goldman Sachs"], ["Role", "Equities Analyst"], ["City", "New York"], ["First conversation", "Coffee chat, yesterday"], ["Follow-up", "Next week"]]
+  .forEach(([k, v], i) => {
+    const y = 4.45 + i * 0.37;
+    s.addText(k, { x: ex.x + 0.3, y, w: 1.9, h: 0.32, fontFace: "Calibri", fontSize: 14, color: DIM, margin: 0, isTextBox: true });
+    s.addText(v, { x: ex.x + 2.2, y, w: ex.w - 2.5, h: 0.32, fontFace: "Calibri", fontSize: 14, bold: true, color: TEXT, margin: 0, isTextBox: true });
+  });
 s.addNotes(`[2:00–2:45] DEMO (Premium): Click "Add contact", then the purple mic. Record: "I met Daniel Katz yesterday at a Goldman Sachs coffee chat in New York, he's an Equities analyst, we talked about the trading desk, follow up next week." Stop. In a few seconds the form is filled in: name, company, role, city, areas, the first conversation dated yesterday. Fix anything, then Save. Mention: audio is never stored, and nothing is saved until you approve. You can also add a voice note to an existing profile the same way.`);
 
 s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Demo" });
@@ -174,16 +225,17 @@ pres.addSection({ title: "Business" });
 s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Business" });
 s.addText("Freemium, priced for students", { placeholder: "title" });
 const priceCard = (x, name, price, per, items, hi) => {
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.6, w: 3.75, h: 4.9, rectRadius: 0.14, fill: { color: CARD }, line: { color: hi ? VIOLET : LINE, width: hi ? 2 : 1 }, objectName: `plan-${name}` });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.6, w: 3.75, h: 4.5, rectRadius: 0.14, fill: { color: CARD }, line: { color: hi ? VIOLET : LINE, width: hi ? 2 : 1 }, objectName: `plan-${name}` });
   s.addText(name, { x: x + 0.35, y: 1.9, w: 3, h: 0.4, fontFace: "Arial", fontSize: 18, bold: true, color: TEXT, margin: 0, isTextBox: true });
   s.addText(price, { x: x + 0.35, y: 2.35, w: 3, h: 0.85, fontFace: "Arial", fontSize: 44, bold: true, color: TEXT, margin: 0, isTextBox: true });
   s.addText(per, { x: x + 0.35, y: 3.2, w: 3.1, h: 0.35, fontFace: "Calibri", fontSize: 13, color: DIM, margin: 0, isTextBox: true });
-  bullets(s, items, { x: x + 0.35, y: 3.75, w: 3.1, h: 2.6, size: 14 });
+  bullets(s, items, { x: x + 0.35, y: 3.75, w: 3.1, h: 2.2, size: 14 });
 };
 priceCard(M, "Free", "$0", "Forever", ["Unlimited contacts with photo", "Areas, filters and search", "Interactions and timeline"], false);
 priceCard(M + 3.95, "Premium", "$4.99", "per month, or $39/year (save 35%)", ["Voice notes: new contact or new conversation", "Briefings and Gmail-ready emails", "Insights dashboard"], true);
-phoneShot(s, "27-settings-375.png", 9.0, 1.6, 4.9);
-s.addText("Stripe Checkout (test mode) · cancel or switch plans in the Stripe portal", { x: 10.4, y: 2.2, w: 2.35, h: 2.2, fontFace: "Calibri", fontSize: 14, color: MUTED, margin: 0, valign: "top", isTextBox: true });
+iconBadge(s, "LuCreditCard", M, 6.35, 0.45);
+s.addText("Payments run on Stripe Checkout (test mode) · cancel or switch plans in the Stripe portal", { x: M + 0.6, y: 6.35, w: 7.3, h: 0.45, fontFace: "Calibri", fontSize: 14, color: MUTED, margin: 0, valign: "middle", isTextBox: true });
+phoneShot(s, "27-settings-375.png", 9.5, 1.6, 5.2);
 s.addNotes(`[3:35–4:00] DEMO: In Settings click Upgrade, choose yearly, pay with Stripe's test card 4242 4242 4242 4242. Back in the app we're Premium; Settings shows the price, the renewal date and voice notes used this month. "Manage subscription" opens Stripe's portal to cancel or switch plans. Business: free forever for the core, $4.99/month or $39/year for the AI. Each voice note costs us a few cents, so even heavy users stay profitable.`);
 
 s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Business" });
@@ -220,7 +272,54 @@ next.forEach(([n, h, b], i) => card(s, { x: M + i * (nw + 0.3), y: 2.0, w: nw, h
 s.addText("Try it: nexus-ashy-sigma-pids70lfrk.vercel.app", { x: M, y: 5.85, w: 8, h: 0.5, fontFace: "Arial", fontSize: 20, bold: true, color: "C4B5FD", margin: 0, isTextBox: true, hyperlink: { url: "https://nexus-ashy-sigma-pids70lfrk.vercel.app" } });
 s.addNotes(`[4:25–4:50] Next we want to scan business cards at events, suggest who to introduce, send follow-up reminders, and partner with business school career centers. NEXUS: remember everyone you meet. Thanks for watching! (Show the URL.)`);
 
+/* ---------- Appendix (not in the video) ---------- */
+pres.addSection({ title: "Appendix" });
+s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Appendix" });
+s.addText("Every requirement, working", { placeholder: "title" });
+sub(s, "Built on the class architecture: Next.js, Supabase, GitHub and Vercel");
+const proofs = [
+  ["LuDatabase", "Database · Supabase", "6 tables, each row locked to its owner (RLS)", "14-supabase-tables.png", [2000, 1295], { fx: 0, fy: 0.2, fw: 0.45 }],
+  ["LuGlobe", "Hosting · Vercel", "Live at a public URL; every merge to main deploys", "11-vercel-first-deploy.png", [1907, 1080], { fx: 0.33, fy: 0.14, fw: 0.37 }],
+  ["LuCreditCard", "Payments · Stripe test mode", "Checkout and customer portal in Stripe's sandbox", "18-stripe-checkout-test.jpg", [1456, 839], { fx: 0.1, fy: 0.05, fw: 0.75 }],
+  ["LuSparkles", "AI · OpenAI API", "Voice notes, meeting briefings and follow-up emails", "34-ai-email-draft-1440.png", [1390, 868], { fx: 0.31, fy: 0.2, fw: 0.56 }],
+  ["LuLogIn", "Sign-in · Google OAuth", "One click; we only receive name and email", "15-google-login-settings.jpg", [1495, 812], { fx: 0.29, fy: 0.16, fw: 0.42 }],
+  ["LuImage", "Files · Supabase Storage", "Contact photos in a private bucket", "17-contact-photo-storage.jpg", [1456, 839], { fx: 0.12, fy: 0.08, fw: 0.6 }],
+];
+const tw = (W - 2 * M - 0.6) / 3, th = 2.4;
+proofs.forEach(([ic, head, body, file, dims, crop], i) => {
+  const x = M + (i % 3) * (tw + 0.3), y = 1.85 + Math.floor(i / 3) * (th + 0.2);
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: tw, h: th, rectRadius: 0.12, fill: { color: CARD }, line: { color: LINE, width: 1 }, objectName: `proof-${head}` });
+  cropShot(s, file, dims, { x: x + 0.15, y: y + 0.15, w: tw - 0.3, h: 1.3 }, crop);
+  iconBadge(s, ic, x + 0.15, y + 1.6, 0.4);
+  s.addText(head, { x: x + 0.65, y: y + 1.6, w: tw - 0.8, h: 0.4, fontFace: "Arial", fontSize: 14, bold: true, color: TEXT, margin: 0, valign: "middle", isTextBox: true });
+  s.addText(body, { x: x + 0.15, y: y + 2.02, w: tw - 0.3, h: 0.32, fontFace: "Calibri", fontSize: 12, color: MUTED, margin: 0, valign: "top", isTextBox: true });
+});
+s.addNotes(`APPENDIX: not part of the 5-minute video. For the oral exam: each card is one of the assignment's technical requirements, with a screenshot of it working. Database = Supabase (6 tables: profiles, areas, contacts, contact_areas, interactions, ai_usage; RLS on all of them). Hosting = Vercel, deploys when staging is merged into main. Payments = Stripe in test mode only (card 4242 4242 4242 4242); the webhook checks Stripe's signature and is the only thing that changes a user's plan. AI = OpenAI API called from our server only (voice transcription, structured contact fields, briefings, emails), with a monthly limit per user. Sign-in = Google OAuth through Supabase Auth. File storage = contact photos in the private contact-photos bucket, resized to 512 px WebP in the browser.`);
+
+s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Appendix" });
+s.addText("Submission", { placeholder: "title" });
+sub(s, "Everything the assignment asks for, in one place");
+const LIVE = "https://nexus-ashy-sigma-pids70lfrk.vercel.app", REPO = "https://github.com/josephhomeworksai-hash/nexus";
+[
+  ["LuUsers", "Team", "Sruly · Joel Aserraf · Joseph Benzaquen"],
+  ["LuGlobe", "Live app", "nexus-ashy-sigma-pids70lfrk.vercel.app", LIVE],
+  ["LuGithub", "GitHub repository", "github.com/josephhomeworksai-hash/nexus", REPO],
+  ["LuFileText", "Design document", "docs/DESIGN.md in the repository"],
+  ["LuVideo", "Demo video", "5 minutes or less, following this deck's speaker notes"],
+].forEach(([ic, head, body, url], i) => {
+  const y = 1.95 + i * 0.95;
+  iconBadge(s, ic, M, y, 0.55);
+  s.addText(head, { x: M + 0.8, y: y - 0.04, w: 5.4, h: 0.3, fontFace: "Arial", fontSize: 15, bold: true, color: TEXT, margin: 0, isTextBox: true });
+  s.addText(body, { x: M + 0.8, y: y + 0.28, w: 5.6, h: 0.32, fontFace: "Calibri", fontSize: 14, color: url ? "C4B5FD" : MUTED, margin: 0, isTextBox: true, ...(url ? { hyperlink: { url } } : {}) });
+});
+cropShot(s, "10-github-repo-public.png", [2880, 1800], { x: 7.1, y: 1.95, w: W - M - 7.1, h: 4.15 }, { fx: 0, fy: 0.03, fw: 0.7 });
+tag(s, "Public repository", 7.1, 6.3);
+s.addNotes(`APPENDIX: not part of the video. The submission checklist: team members, the live Vercel URL, the public GitHub repository (main = production, staging = development), the design document (docs/DESIGN.md, written from the business point of view with plans for future versions), this presentation, and the demo video of 5 minutes or less.`);
+}
+
 (async () => {
+  await loadIcons();
+  build();
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);
   console.log("wrote", OUT);

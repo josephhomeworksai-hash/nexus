@@ -23,6 +23,20 @@ type VoiceContactDraft = {
   first: { date: string; type: InteractionType; place: string; notes: string };
 };
 
+/** What /api/ai/voice-update returns: only what the user said is new (empty string = no change). */
+type VoiceContactUpdate = {
+  changes: Pick<Draft, "firstName" | "lastName" | "company" | "role" | "city" | "relationship" | "howWeMet"
+    | "email" | "linkedin" | "phone" | "nextFollowUp" | "followUpDate">;
+  keyPointsToAdd: string[];
+  areasToAdd: string[];
+};
+
+const FIELD_LABELS: Record<keyof VoiceContactUpdate["changes"], string> = {
+  firstName: "First name", lastName: "Last name", company: "Company", role: "Role", city: "City",
+  relationship: "Relationship", howWeMet: "How we met", email: "Email", linkedin: "LinkedIn", phone: "Phone",
+  nextFollowUp: "Next follow-up", followUpDate: "Follow-up date",
+};
+
 export function ContactForm({ existing, startWithVoice }: { existing?: Contact; startWithVoice?: boolean }) {
   const router = useRouter();
   const { plan, openUpgrade, addContact, updateContact, showToast } = useStore();
@@ -32,6 +46,7 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
   const [first, setFirst] = useState({ date: TODAY_ISO, type: "Coffee" as InteractionType, place: "", notes: "" });
   const [recording, setRecording] = useState(Boolean(startWithVoice) && plan === "premium" && !editing);
   const [aiDraft, setAiDraft] = useState(false);
+  const [aiUpdated, setAiUpdated] = useState<string[] | null>(null);
   const [verify, setVerify] = useState({ email: false, phone: false });
   const [nameError, setNameError] = useState(false);
   const [photoError, setPhotoError] = useState("");
@@ -53,6 +68,33 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
     setAiDraft(true);
     setRecording(false);
     setNameError(false);
+  };
+
+  const fillFromUpdate = (u: VoiceContactUpdate) => {
+    // Only what the user said is new changes; key points and areas are added, never removed.
+    const next = { ...f };
+    const changed: string[] = [];
+    for (const [k, v] of Object.entries(u.changes) as [keyof VoiceContactUpdate["changes"], string][]) {
+      if (v && v !== f[k]) {
+        next[k] = v;
+        changed.push(FIELD_LABELS[k]);
+      }
+    }
+    const known = f.keyPoints.toLowerCase();
+    const newPoints = u.keyPointsToAdd.filter((k) => !known.includes(k.toLowerCase()));
+    if (newPoints.length) {
+      next.keyPoints = [f.keyPoints.trim(), ...newPoints].filter(Boolean).join(" · ");
+      changed.push("Key points");
+    }
+    const newAreas = u.areasToAdd.filter((a) => !f.areas.includes(a));
+    if (newAreas.length) {
+      next.areas = [...f.areas, ...newAreas];
+      changed.push("Areas");
+    }
+    setF(next);
+    setAiUpdated(changed);
+    setVerify({ email: Boolean(u.changes.email), phone: Boolean(u.changes.phone) });
+    setRecording(false);
   };
 
   const onPhoto = async (file?: File) => {
@@ -101,7 +143,22 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
       <h1 className="text-3xl font-semibold tracking-tight">{editing ? "Edit contact" : "Add contact"}</h1>
 
       {/* Voice entry */}
-      {!editing && (
+      {editing ? (
+        <button
+          type="button"
+          onClick={() => (plan === "premium" ? setRecording(true) : openUpgrade())}
+          className="card card-hover mt-6 flex w-full items-center gap-4 p-4 text-left sm:p-5"
+        >
+          <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full" style={{ background: "var(--accent)", color: "var(--on-accent)" }}>
+            <Icon name="mic" size={24} />
+          </span>
+          <span className="flex-1">
+            <span className="flex items-center gap-2 font-semibold">Update with a voice note <PremiumTag /></span>
+            <span className="mt-0.5 block text-sm text-muted">Say what&apos;s new: an email, a new job, a city, things to remember. AI changes only what you mention, for you to review.</span>
+          </span>
+          {plan === "free" && <Icon name="lock" className="shrink-0 text-dim" />}
+        </button>
+      ) : (
         <button
           type="button"
           onClick={() => (plan === "premium" ? setRecording(true) : openUpgrade())}
@@ -117,6 +174,17 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
           </span>
           {plan === "free" && <Icon name="lock" className="shrink-0 text-dim" />}
         </button>
+      )}
+
+      {aiUpdated && (
+        <div className="notice-ai mt-5">
+          <Icon name="sparkle" className="mt-0.5 shrink-0" />
+          <span>
+            {aiUpdated.length
+              ? <><strong>AI updated: {aiUpdated.join(", ")}.</strong> Review the changes, then save. Nothing is saved until you approve. Your audio was not kept.</>
+              : <><strong>Nothing new to update.</strong> The voice note didn&apos;t mention anything different from what&apos;s already saved.</>}
+          </span>
+        </div>
       )}
 
       {aiDraft && (
@@ -224,7 +292,17 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
         </button>
       </div>
 
-      {recording && (
+      {recording && existing && (
+        <VoiceRecorder<VoiceContactUpdate>
+          title={`Update ${fullName(existing)}`}
+          prompt="Say what's new about them: contact info, job, city, things to remember."
+          endpoint="/api/ai/voice-update"
+          fields={{ contactId: existing.id }}
+          onResult={fillFromUpdate}
+          onClose={() => setRecording(false)}
+        />
+      )}
+      {recording && !existing && (
         <VoiceRecorder<VoiceContactDraft>
           title="New contact from a voice note"
           prompt="Tell us how, when and where you met and what you talked about."
