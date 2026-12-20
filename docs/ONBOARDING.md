@@ -88,7 +88,7 @@ src/
     (public)/        inicio, precios, privacidad y términos (sin login)
     (app)/           la app con login: contacts, insights, settings, admin
     api/             rutas del servidor
-      ai/            briefing, email, voice-contact, voice-interaction (OpenAI)
+      ai/            briefing, email, voice-contact, voice-interaction, voice-update (OpenAI)
       checkout/ portal/ billing/ webhook/   Stripe
       account/       borrar la cuenta
       admin/stats/   números del panel admin (solo ADMIN_EMAILS)
@@ -133,6 +133,7 @@ OpenAI responde → se guarda el uso en `ai_usage`. La clave de OpenAI nunca lle
 
 ## 6. Qué falta para entregar
 
-- Grabar una nota de voz real con el micrófono y probar todo en la URL pública (login, contacto, pago 4242, nota de voz).
+- ✅ (19 dic) Todo probado en la URL pública: login con Google, contactos y fotos, pago 4242 y portal de Stripe,
+  notas de voz reales, briefing y mail, y editar un contacto con una nota de voz.
 - Video demo de 5 minutos o menos (guion en las notas de la presentación).
 - Todos tenemos que entender el proyecto entero: hay examen oral.
