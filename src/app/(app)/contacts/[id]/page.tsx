@@ -7,15 +7,16 @@ import { Icon } from "@/components/icons";
 import { Avatar, Field, Modal, PremiumTag } from "@/components/ui";
 import { VoiceRecorder, askAi, localToday } from "@/components/voice";
 import {
-  INTERACTION_TYPES, TODAY_ISO, TYPE_ICON, agoLabel, fmtDate, fullName, hasContactInfo,
-  sortedInteractions, typeSummary, type Contact, type Interaction, type InteractionType,
+  INTERACTION_TYPES, MAX_LEN, TYPE_ICON, appendKeyPoints, agoLabel, fmtDate, fullName, hasContactInfo,
+  sortedInteractions, todayIso, typeSummary, type Contact, type Interaction, type InteractionType,
 } from "@/lib/data";
 import { useStore } from "@/lib/store";
 
 type Panel = null | "interaction" | "voice" | "briefing" | "email" | "delete";
 type NewInteraction = Omit<Interaction, "id">;
 
-const BLANK: NewInteraction = { date: TODAY_ISO, type: "Coffee", place: "", notes: "", source: "manual" };
+// A function, so a tab left open overnight still starts new interactions on today's date.
+const blank = (): NewInteraction => ({ date: todayIso(), type: "Coffee", place: "", notes: "", source: "manual" });
 
 export default function ProfilePage() {
   const { id } = useParams<{ id: string }>();
@@ -23,7 +24,7 @@ export default function ProfilePage() {
   const { contacts, plan, openUpgrade, addInteraction, updateContact, deleteContact, showToast } = useStore();
   const c = contacts.find((x) => x.id === id);
   const [panel, setPanel] = useState<Panel>(null);
-  const [draft, setDraft] = useState<NewInteraction>(BLANK);
+  const [draft, setDraft] = useState<NewInteraction>(blank);
   const [keyPointAdd, setKeyPointAdd] = useState("");
 
   const voiceDone = (result: VoiceInteractionDraft) => {
@@ -50,7 +51,7 @@ export default function ProfilePage() {
   const saveInteraction = () => {
     addInteraction(c.id, draft);
     if (draft.source === "voice" && keyPointAdd.trim()) {
-      updateContact(c.id, { keyPoints: [c.keyPoints, keyPointAdd.trim()].filter(Boolean).join(" · ") });
+      updateContact(c.id, { keyPoints: appendKeyPoints(c.keyPoints, [keyPointAdd]) });
     }
     setPanel(null);
     showToast("Interaction added to the timeline");
@@ -104,7 +105,7 @@ export default function ProfilePage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">Timeline</h2>
             <div className="flex gap-2">
-              <button className="btn btn-sm" onClick={() => { setDraft(BLANK); setKeyPointAdd(""); setPanel("interaction"); }}>
+              <button className="btn btn-sm" onClick={() => { setDraft(blank()); setKeyPointAdd(""); setPanel("interaction"); }}>
                 <Icon name="plus" size={14} /> Add interaction
               </button>
               <button className="btn btn-primary btn-sm" onClick={() => ai("voice")} aria-label="Add interaction with a voice note">
@@ -214,8 +215,8 @@ export default function ProfilePage() {
           )}
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Date" hint={draft.source === "voice" ? "“Yesterday” → Dec 15" : undefined}>
-                <input className="input" type="date" max={TODAY_ISO} value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} />
+              <Field label="Date" hint={draft.source === "voice" ? "Date taken from your voice note. Change it if needed." : undefined}>
+                <input className="input" type="date" required max={todayIso()} value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value || todayIso() })} />
               </Field>
               <Field label="Type">
                 <select className="input" value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value as InteractionType })}>
@@ -223,9 +224,9 @@ export default function ProfilePage() {
                 </select>
               </Field>
             </div>
-            <Field label="Place"><input className="input" value={draft.place} onChange={(e) => setDraft({ ...draft, place: e.target.value })} placeholder="Where was it?" /></Field>
+            <Field label="Place"><input className="input" value={draft.place} maxLength={MAX_LEN.place} onChange={(e) => setDraft({ ...draft, place: e.target.value })} placeholder="Where was it?" /></Field>
             <Field label="What we talked about">
-              <textarea className="input" rows={4} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
+              <textarea className="input" rows={4} value={draft.notes} maxLength={MAX_LEN.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
             </Field>
             {draft.source === "voice" && (
               <Field label="New key point for the profile" hint="Leave empty to skip.">

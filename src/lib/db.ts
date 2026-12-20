@@ -1,5 +1,5 @@
 // Maps Supabase rows (snake_case) to the app's shapes in data.ts (camelCase) and back.
-import type { Contact, Interaction, InteractionType } from "./data";
+import { MAX_LEN, clip, type Contact, type Interaction, type InteractionType } from "./data";
 
 export type ContactRow = {
   id: string;
@@ -85,8 +85,10 @@ export function toContactColumns(patch: Partial<Contact>) {
   for (const [field, column] of Object.entries(FIELD_TO_COLUMN)) {
     const value = patch[field as keyof typeof FIELD_TO_COLUMN];
     if (value === undefined) continue;
+    const max = MAX_LEN[field as keyof typeof MAX_LEN];
     const text = String(value).trim();
-    row[column] = column === "follow_up_date" ? text || null : text;
+    // Never send more than the database accepts (it would refuse the whole save).
+    row[column] = column === "follow_up_date" ? text || null : max ? clip(text, max) : text;
   }
   return row;
 }

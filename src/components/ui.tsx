@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "./icons";
 
 // Flat, muted avatar hues (no gradients). Same name → same color.
@@ -16,9 +16,11 @@ export function Avatar({ name, photo, size = 48 }: { name: string; photo?: strin
   const hash = [...name].reduce((a, ch) => a + ch.charCodeAt(0), 0);
   const hue = AVATAR_HUES[hash % AVATAR_HUES.length];
   const style = { width: size, height: size, fontSize: size * 0.36 };
-  if (photo) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (photo && failed !== photo) {
+    // If the photo can't load (e.g. a Google avatar that refuses the request), fall back to the initials.
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={photo} alt={name} style={style} className="shrink-0 rounded-full object-cover" />;
+    return <img src={photo} alt={name} style={style} referrerPolicy="no-referrer" onError={() => setFailed(photo)} className="shrink-0 rounded-full object-cover" />;
   }
   return (
     <span

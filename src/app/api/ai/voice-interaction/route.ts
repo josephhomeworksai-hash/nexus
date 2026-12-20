@@ -1,6 +1,6 @@
 // Voice note → draft of a new interaction for a contact the user owns. Nothing is saved here.
 import { NextResponse } from "next/server";
-import { aiFailed, clientToday, guardAi, isUuid, logAiUsage, readAudio } from "@/lib/ai-guard";
+import { aiFailed, clientToday, guardAi, settleAi, isUuid, readAudio, type AiContext } from "@/lib/ai-guard";
 import {
   INTERACTION_INSTRUCTIONS, clip, cleanDate, cleanType, describeContact, interactionDraftSchema,
   loadContactForAi, type InteractionDraft,
@@ -12,6 +12,10 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const ctx = await guardAi("voice_interaction");
   if (ctx instanceof NextResponse) return ctx;
+  return settleAi(ctx, () => handle(request, ctx));
+}
+
+async function handle(request: Request, ctx: AiContext) {
 
   const form = await request.formData().catch(() => null);
   if (!form) return NextResponse.json({ error: "No recording received." }, { status: 400 });
@@ -34,7 +38,6 @@ export async function POST(request: Request) {
       INTERACTION_INSTRUCTIONS,
       `Today is ${today}.\n\nThe contact:\n${describeContact(contact)}\n\nVoice note transcript:\n${transcript}`,
     );
-    await logAiUsage(ctx.user.id, "voice_interaction");
 
     return NextResponse.json({
       date: cleanDate(d.date, today),

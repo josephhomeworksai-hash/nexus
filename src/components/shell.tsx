@@ -93,7 +93,7 @@ function BottomNav() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { plan, openUpgrade, loaded } = useStore();
+  const { plan, openUpgrade, loaded, loadError, reload } = useStore();
   const user = useSession();
   return (
     <div className="min-h-screen pb-28">
@@ -126,7 +126,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="mx-auto max-w-6xl px-4 py-7 sm:px-5 sm:py-10">
         {/* The page always renders (Next validates it); it stays hidden until the data arrives. */}
         {!loaded && <p className="py-24 text-center text-sm text-dim" role="status">Loading your portfolio…</p>}
-        <div hidden={!loaded}>
+        {loaded && loadError && (
+          <div className="card mx-auto max-w-md p-7 text-center" role="alert">
+            <Icon name="alert" size={22} className="mx-auto text-warn" />
+            <p className="mt-3 font-semibold">We couldn&apos;t load your portfolio</p>
+            <p className="mt-1.5 text-sm text-muted">Your contacts are safe. Check your connection and try again.</p>
+            <button className="btn btn-primary mt-5" onClick={reload}>Try again</button>
+          </div>
+        )}
+        <div hidden={!loaded || loadError}>
           <Suspense>{children}</Suspense>
         </div>
       </main>
@@ -144,7 +152,7 @@ export function Overlays() {
     <>
       {upgradeOpen && <UpgradeModal />}
       {toast && (
-        <div className="pop fixed left-1/2 top-20 z-[60] -translate-x-1/2 rounded-full border border-line2 bg-surface2 px-4 py-2 text-sm shadow-xl">
+        <div role="status" aria-live="polite" className="pop fixed left-1/2 top-20 z-[60] -translate-x-1/2 rounded-full border border-line2 bg-surface2 px-4 py-2 text-sm shadow-xl">
           <span className="flex items-center gap-2"><Icon name="check" size={15} className="text-ok" /> {toast}</span>
         </div>
       )}

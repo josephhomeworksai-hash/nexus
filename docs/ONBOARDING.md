@@ -5,7 +5,7 @@ hablaron. Tiene un plan gratis y uno Premium ($4.99/mes) con notas de voz y reda
 
 - **App en vivo:** https://nexus-ashy-sigma-pids70lfrk.vercel.app
 - **Repositorio:** https://github.com/josephhomeworksai-hash/nexus
-- **Equipo:** Sruly, Joel Aserraf y Joseph Benzaquen
+- **Equipo:** Joseph Benzaquen, Israel Pollack y Joel Aserraf
 
 ## 1. Invitaciones que vas a recibir
 
@@ -70,13 +70,34 @@ Paga con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cu
   Todos los commits van en `staging`. A `main` solo se llega con un pull request de `staging` a `main`.
   **Nunca hagas commit ni push directo a `main`.**
 - **Despliegue:** Vercel publica solo al juntar un PR en `main`. El plan gratis de Vercel (Hobby) no deja agregar
-  miembros, así que Joseph junta los PR.
+  miembros, así que Joseph junta los PR (ver "Cómo llega tu trabajo a la web").
 - **Base de datos:** los cambios se escriben como migración en `supabase/migrations/` y se pegan a mano en el
   SQL Editor de Supabase. Nunca borres datos de producción sin avisar.
 - **Secretos:** nunca en el código, en un commit, en un chat ni en una captura. El código los lee con `process.env.NOMBRE`.
   Si se filtra uno, se rota en el servicio y se actualiza en Vercel.
 - **Stripe:** solo modo test. Nunca se cobra de verdad.
 - **Toda la interfaz va en inglés.**
+
+### Cómo llega tu trabajo a la web
+
+1. **Antes de empezar**, baja lo último: `git checkout staging` y `git pull`. Así no pisas lo que hizo otro.
+2. **Trabaja en local** con `npm run dev` y prueba en http://localhost:3000 (tu Claude puede abrirlo y probar ahí).
+3. **Haz commit y push a `staging`** cuando algo funcione. Lo que no está en GitHub, Joseph no lo ve.
+4. **Avísale a Joseph** cuando quieras que se publique. Él revisa, abre el PR de `staging` a `main` y lo junta;
+   Vercel publica la web solo.
+
+No necesitas entrar a Vercel. Los enlaces de prueba que Vercel crea con cada push a `staging` piden iniciar sesión
+en Vercel, así que tu forma de probar es localhost.
+
+**Ojo: Supabase y Stripe son los mismos para local y para la web.** Lo que crees, borres o cambies ahí se ve en
+la página pública al momento, sin push. Por eso:
+
+- Si cambias la base de datos (SQL), solo **agrega** cosas (tablas o columnas nuevas). Borrar o renombrar una
+  columna que la web actual usa la rompe antes de que se publique tu código. Si de verdad hace falta, coordínalo
+  con Joseph.
+- Al pedir que se publique, dile a Joseph qué SQL corriste.
+- Si agregas una variable nueva a `.env.local`, dile a Joseph el **nombre** para que la agregue en Vercel
+  (nunca el valor por chat).
 
 ## 4. Cómo está organizado el código
 

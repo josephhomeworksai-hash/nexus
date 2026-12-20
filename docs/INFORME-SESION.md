@@ -20,7 +20,7 @@ Trabajo hecho sin supervisión, solo en la rama `staging`. No hubo merge ni push
      ```
    - Prueba un pago con la tarjeta 4242 en la URL de Vercel.
 5. **Rotar el Client secret de Google** antes de entregar (se vio en una captura del chat).
-6. **ADMIN_EMAILS:** agrega los Gmail de Sruly y Joel. Hoy está configurado en los 3 entornos, pero no tengo sus correos, así que no lo cambié.
+6. **ADMIN_EMAILS:** ✅ (19 dic) hecho con los Gmail de Joseph, Israel y Joel.
 7. **Video de 5 minutos o menos.**
    - Usa `docs/NEXUS-presentation.pptx`.
    - Las notas del orador de cada diapositiva son el guion, con tiempos (0:00–4:50) y qué mostrar en pantalla.

@@ -7,7 +7,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/ui";
 import {
-  TODAY, TYPE_ICON, agoLabel, daysSince, fmtDate, fullName, hasContactInfo, lastInteraction, parseDate,
+  TYPE_ICON, agoLabel, daysSince, fmtDate, fullName, hasContactInfo, lastInteraction, parseDate, today,
   type Contact, type InteractionType,
 } from "@/lib/data";
 import { useStore } from "@/lib/store";
@@ -25,8 +25,9 @@ function useInsights(contacts: Contact[]) {
     const interactions = contacts.flatMap((c) => c.interactions);
     const link = (key: string) => (r: Row) => ({ ...r, href: `/contacts?${key}=${encodeURIComponent(r.label)}` });
 
+    const now = today();
     const months = Array.from({ length: 6 }, (_, i) => {
-      const d = new Date(TODAY.getFullYear(), TODAY.getMonth() - 5 + i, 1);
+      const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
       return { key, label: d.toLocaleDateString("en-US", { month: "short" }), value: interactions.filter((x) => x.date.startsWith(key)).length };
     });
@@ -206,7 +207,7 @@ function Dashboard({ s }: { s: ReturnType<typeof useInsights> }) {
         ) : (
           <ul className="mt-1 divide-y divide-line">
             {s.followUps.map((c) => {
-              const overdue = parseDate(c.followUpDate) < TODAY;
+              const overdue = parseDate(c.followUpDate) < today();
               return (
                 <li key={c.id}>
                   <Link href={`/contacts/${c.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3 hover:text-accent">

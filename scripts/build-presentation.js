@@ -130,9 +130,9 @@ pres.addSection({ title: "Opening" });
 let s = pres.addSlide({ masterName: "NEXUS Cover", sectionTitle: "Opening" });
 s.addText("Remember everyone you meet", { placeholder: "title" });
 s.addText("NEXUS is the personal CRM for business students and young professionals.", { placeholder: "body" });
-s.addText("Sruly · Joel Aserraf · Joseph Benzaquen", { x: M, y: 6.6, w: 6, h: 0.35, fontFace: "Calibri", fontSize: 14, color: DIM, margin: 0, isTextBox: true });
+s.addText("Joseph Benzaquen · Israel Pollack · Joel Aserraf", { x: M, y: 6.6, w: 6, h: 0.35, fontFace: "Calibri", fontSize: 14, color: DIM, margin: 0, isTextBox: true });
 desktopShot(s, "21-landing-1440.png", 7.3, 1.55, 5.45);
-s.addNotes(`[0:00–0:20] Hi, we're Sruly, Joel and Joseph, and this is NEXUS: a personal CRM for business students and young professionals. Its promise is simple: remember everyone you meet.
+s.addNotes(`[0:00–0:20] Hi, we're Joseph, Israel and Joel, and this is NEXUS: a personal CRM for business students and young professionals. Its promise is simple: remember everyone you meet.
 ON SCREEN: the live landing page at nexus-ashy-sigma-pids70lfrk.vercel.app.`);
 
 /* ---------- 2. Problem ---------- */
@@ -177,31 +177,24 @@ bullets(s, [
   "Photo stored privately in Supabase Storage",
   "Edit or delete with confirmation",
 ], { x: 8.75, y: 2.1, w: 4.0, h: 3.8, size: 16 });
-s.addNotes(`[1:35–2:00] DEMO: Open Michael Torres. At the top: last contact 6 days ago, 3 conversations, how he's connected to me. Below, the timeline. Click "Add interaction" and log a coffee by hand: it appears at the top of the timeline. This is all in the Free plan.`);
+s.addNotes(`[1:35–2:00] DEMO: Open Michael Torres. At the top: last contact 6 days ago, 3 conversations, how he's connected to me. Below, the timeline. Click "Add interaction" and log a coffee by hand: it appears at the top of the timeline (Free plan). With Premium, the purple "Voice note" button does the same by talking: AI proposes the date, type, place, notes and a new key point for you to approve.`);
 
 s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Demo" });
 s.addText("Premium: create a contact just by talking", { placeholder: "title" });
-sub(s, "Up to 4 minutes, in English, Spanish or both. Nothing is saved until you approve.");
-phoneShot(s, "25-add-contact-375.png", M, 1.95, 4.85);
-const steps = [
-  ["1", "Record", "Say how, when and where you met."],
-  ["2", "AI drafts", "OpenAI fills the whole form for you."],
-  ["3", "You approve", "Fix anything, then save. Audio is never kept."],
-];
-steps.forEach(([n, h, b], i) => card(s, { x: 3.25, y: 1.95 + i * 1.65, w: 3.85, h: 1.5, head: `${n}. ${h}`, body: b }));
-// Example: what you say → what NEXUS fills in.
-const ex = { x: 7.4, w: W - M - 7.4 };
-s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: ex.x, y: 1.95, w: ex.w, h: 1.65, rectRadius: 0.12, fill: { color: VIOLET_SOFT }, line: { color: VIOLET_SOFT }, objectName: "you-say" });
+sub(s, "Record up to 4 minutes, in English, Spanish or both. AI fills the form; nothing is saved until you approve.");
+desktopShot(s, "37-ai-voice-contact-draft-1440.png", M, 1.95, 7.6);
+const ex = { x: 8.45, w: W - M - 8.45 };
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: ex.x, y: 1.95, w: ex.w, h: 1.75, rectRadius: 0.12, fill: { color: VIOLET_SOFT }, line: { color: VIOLET_SOFT }, objectName: "you-say" });
 iconBadge(s, "LuQuote", ex.x + 0.3, 2.2, 0.5);
-s.addText("\"I met Daniel Katz yesterday at a Goldman Sachs coffee chat in New York. He's an Equities analyst. Follow up next week.\"",
-  { x: ex.x + 1.0, y: 2.15, w: ex.w - 1.3, h: 1.3, fontFace: "Calibri", fontSize: 15, italic: true, color: TEXT, margin: 0, valign: "top", isTextBox: true });
-s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: ex.x, y: 3.8, w: ex.w, h: 3.0, rectRadius: 0.12, fill: { color: CARD }, line: { color: LINE, width: 1 }, objectName: "nexus-fills" });
-s.addText("NEXUS fills in", { x: ex.x + 0.3, y: 4.0, w: ex.w - 0.6, h: 0.35, fontFace: "Arial", fontSize: 15, bold: true, color: "C4B5FD", margin: 0, isTextBox: true });
-[["Name", "Daniel Katz"], ["Company", "Goldman Sachs"], ["Role", "Equities Analyst"], ["City", "New York"], ["First conversation", "Coffee chat, yesterday"], ["Follow-up", "Next week"]]
+s.addText("\"I met Daniel Katz yesterday at a Goldman Sachs coffee chat in New York. He's an Equities analyst. He loves tennis.\"",
+  { x: ex.x + 1.0, y: 2.15, w: ex.w - 1.3, h: 1.45, fontFace: "Calibri", fontSize: 14, italic: true, color: TEXT, margin: 0, valign: "top", isTextBox: true });
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: ex.x, y: 3.9, w: ex.w, h: 2.8, rectRadius: 0.12, fill: { color: CARD }, line: { color: LINE, width: 1 }, objectName: "nexus-fills" });
+s.addText("NEXUS fills in", { x: ex.x + 0.3, y: 4.1, w: ex.w - 0.6, h: 0.35, fontFace: "Arial", fontSize: 15, bold: true, color: "C4B5FD", margin: 0, isTextBox: true });
+[["Name · company · role", "Daniel Katz · Goldman Sachs · Equities analyst"], ["Areas", "Equities, Trading"], ["Key points", "Loves tennis"], ["First conversation", "Coffee, Dec 18 (\"yesterday\")"]]
   .forEach(([k, v], i) => {
-    const y = 4.45 + i * 0.37;
-    s.addText(k, { x: ex.x + 0.3, y, w: 1.9, h: 0.32, fontFace: "Calibri", fontSize: 14, color: DIM, margin: 0, isTextBox: true });
-    s.addText(v, { x: ex.x + 2.2, y, w: ex.w - 2.5, h: 0.32, fontFace: "Calibri", fontSize: 14, bold: true, color: TEXT, margin: 0, isTextBox: true });
+    const y = 4.6 + i * 0.5;
+    s.addText(k, { x: ex.x + 0.3, y, w: ex.w - 0.6, h: 0.22, fontFace: "Calibri", fontSize: 12, color: DIM, margin: 0, isTextBox: true });
+    s.addText(v, { x: ex.x + 0.3, y: y + 0.2, w: ex.w - 0.6, h: 0.26, fontFace: "Calibri", fontSize: 13, bold: true, color: TEXT, margin: 0, isTextBox: true });
   });
 s.addNotes(`[2:00–2:35] DEMO (Premium): Click "Add contact", then the purple mic. Record: "I met Daniel Katz yesterday at a Goldman Sachs coffee chat in New York, he's an Equities analyst, we talked about the trading desk, follow up next week." Stop. In a few seconds the form is filled in: name, company, role, city, areas, the first conversation dated yesterday. Fix anything, then Save. Mention: audio is never stored, and nothing is saved until you approve.`);
 
@@ -212,11 +205,11 @@ desktopShot(s, "35-ai-voice-update-1440.png", M, 1.95, 7.6);
 const up = { x: 8.45, w: W - M - 8.45 };
 s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: up.x, y: 1.95, w: up.w, h: 1.75, rectRadius: 0.12, fill: { color: VIOLET_SOFT }, line: { color: VIOLET_SOFT }, objectName: "update-you-say" });
 iconBadge(s, "LuQuote", up.x + 0.3, 2.2, 0.5);
-s.addText("\"Su nuevo mail es michael.torres@gmail.com, se mudó a Miami y le encanta el golf.\"",
+s.addText("\"Quick update on Michael: his new email is michael.torres@gmail.com, he moved to Miami, and he loves golf.\"",
   { x: up.x + 1.0, y: 2.15, w: up.w - 1.3, h: 1.4, fontFace: "Calibri", fontSize: 15, italic: true, color: TEXT, margin: 0, valign: "top", isTextBox: true });
 s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: up.x, y: 3.9, w: up.w, h: 2.8, rectRadius: 0.12, fill: { color: CARD }, line: { color: LINE, width: 1 }, objectName: "update-changes" });
 s.addText("NEXUS changes", { x: up.x + 0.3, y: 4.1, w: up.w - 0.6, h: 0.35, fontFace: "Arial", fontSize: 15, bold: true, color: "C4B5FD", margin: 0, isTextBox: true });
-[["Email", "michael.torres@gmail.com"], ["City", "New York → Miami"], ["Key points", "+ Le encanta el golf"], ["Everything else", "Unchanged"]]
+[["Email", "michael.torres@gmail.com"], ["City", "New York → Miami"], ["Key points", "+ Loves golf"], ["Everything else", "Unchanged"]]
   .forEach(([k, v], i) => {
     const y = 4.6 + i * 0.5;
     s.addText(k, { x: up.x + 0.3, y, w: up.w - 0.6, h: 0.22, fontFace: "Calibri", fontSize: 12, color: DIM, margin: 0, isTextBox: true });
@@ -316,11 +309,32 @@ proofs.forEach(([ic, head, body, file, dims, crop], i) => {
 s.addNotes(`APPENDIX: not part of the 5-minute video. For the oral exam: each card is one of the assignment's technical requirements, with a screenshot of it working. Database = Supabase (6 tables: profiles, areas, contacts, contact_areas, interactions, ai_usage; RLS on all of them). Hosting = Vercel, deploys when staging is merged into main. Payments = Stripe in test mode only (card 4242 4242 4242 4242); the webhook checks Stripe's signature and is the only thing that changes a user's plan. AI = OpenAI API called from our server only (voice transcription, structured contact fields, briefings, emails), with a monthly limit per user. Sign-in = Google OAuth through Supabase Auth. File storage = contact photos in the private contact-photos bucket, resized to 512 px WebP in the browser.`);
 
 s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Appendix" });
+s.addText("Every feature, working", { placeholder: "title" });
+sub(s, "Screenshots of the live app, beyond what the demo shows");
+const tourShots = [
+  ["36-ai-voice-recording-1440.png", [1389, 868], "Recording a voice note"],
+  ["38-ai-voice-contact-draft-details-1440.png", [1389, 868], "Voice → contact: key points and first chat"],
+  ["39-ai-voice-interaction-1440.png", [1389, 868], "Voice → new interaction on a profile"],
+  ["34-ai-email-draft-1440.png", [1390, 868], "AI follow-up email, opens in Gmail"],
+  ["22-pricing-1440.png", [1391, 868], "Pricing: Free and Premium"],
+  ["20-stripe-customer-portal.jpg", [1456, 839], "Stripe portal: cancel or switch plan"],
+  ["27-settings-1440.png", [1391, 868], "Settings: plan, appearance, delete account"],
+  ["28-admin-1440.png", [1391, 868], "Admin panel: real totals, no contacts"],
+];
+const tourW = (W - 2 * M - 3 * 0.3) / 4, tourH = tourW / 1.6;
+tourShots.forEach(([file, px, label], i) => {
+  const x = M + (i % 4) * (tourW + 0.3), y = 1.95 + Math.floor(i / 4) * (tourH + 0.75);
+  cropShot(s, file, px, { x, y, w: tourW, h: tourH }, { fw: Math.min(1, (tourW * px[1]) / (tourH * px[0])) });
+  s.addText(label, { x, y: y + tourH + 0.08, w: tourW, h: 0.5, fontFace: "Calibri", fontSize: 12, color: MUTED, margin: 0, valign: "top", isTextBox: true });
+});
+s.addNotes(`APPENDIX: not part of the video. For the oral exam, every feature of the app: recording a voice note (up to 4 minutes, English or Spanish, audio never stored); a voice note that creates a contact (fields, areas, key points and the first conversation); a voice note that adds an interaction to a profile; a voice note that updates a saved contact (slide 7); the meeting briefing and follow-up email; pricing; Stripe's customer portal; Settings with the plan, theme and accent color, and account deletion; and the admin panel, which shows totals for the team (ADMIN_EMAILS only) and never anyone's contacts.`);
+
+s = pres.addSlide({ masterName: "NEXUS Title Only", sectionTitle: "Appendix" });
 s.addText("Submission", { placeholder: "title" });
 sub(s, "Everything the assignment asks for, in one place");
 const LIVE = "https://nexus-ashy-sigma-pids70lfrk.vercel.app", REPO = "https://github.com/josephhomeworksai-hash/nexus";
 [
-  ["LuUsers", "Team", "Sruly · Joel Aserraf · Joseph Benzaquen"],
+  ["LuUsers", "Team", "Joseph Benzaquen · Israel Pollack · Joel Aserraf"],
   ["LuGlobe", "Live app", "nexus-ashy-sigma-pids70lfrk.vercel.app", LIVE],
   ["LuGithub", "GitHub repository", "github.com/josephhomeworksai-hash/nexus", REPO],
   ["LuFileText", "Design document", "docs/DESIGN.md in the repository"],

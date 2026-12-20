@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import { Modal } from "./ui";
+import { todayIso } from "@/lib/data";
 
 const MAX_SECONDS = 240;
 const TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
@@ -13,10 +14,11 @@ const TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;c
 type Phase = "starting" | "recording" | "processing" | "error";
 
 /** Today's date in the user's own time zone (YYYY-MM-DD), so "yesterday" means their yesterday. */
-export function localToday() {
-  const d = new Date();
-  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
-}
+export const localToday = todayIso;
+
+// Speech needs little quality: 32 kbps keeps a full 4-minute note under 1 MB, well below
+// the 4.5 MB a request to our server can carry on Vercel (Safari records much larger by default).
+const BITS_PER_SECOND = 32_000;
 
 /** Calls one of our JSON AI routes and returns the data or a message to show. */
 export async function askAi<T>(path: string, body: FormData | object): Promise<{ data?: T; error?: string }> {
@@ -28,6 +30,7 @@ export async function askAi<T>(path: string, body: FormData | object): Promise<{
         : { body: JSON.stringify(body), headers: { "Content-Type": "application/json" } }),
     });
     const json = (await res.json().catch(() => ({}))) as T & { error?: string };
+    if (res.status === 413) return { error: json.error ?? "That recording is too long. Keep it under 4 minutes." };
     if (!res.ok) return { error: json.error ?? "The AI couldn't finish this one. Try again." };
     return { data: json };
   } catch {
@@ -74,19 +77,27 @@ export function VoiceRecorder<T>({
         setPhase("error");
         return;
       }
+      let s: MediaStream;
       try {
-        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-        if (cancelled.current) return s.getTracks().forEach((t) => t.stop());
-        stream.current = s;
+        s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch {
+        setError("Microphone access was blocked. Allow the microphone for this site in your browser settings, or type it in.");
+        setPhase("error");
+        return;
+      }
+      if (cancelled.current) return s.getTracks().forEach((t) => t.stop());
+      stream.current = s;
+      try {
         const mimeType = TYPES.find((t) => MediaRecorder.isTypeSupported(t));
-        const r = new MediaRecorder(s, mimeType ? { mimeType } : undefined);
+        const r = new MediaRecorder(s, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: BITS_PER_SECOND });
         r.ondataavailable = (e) => { if (e.data.size) chunks.current.push(e.data); };
         r.start(1000);
         recorder.current = r;
         setSeconds(0);
         setPhase("recording");
       } catch {
-        setError("Microphone access was blocked. Allow the microphone for this site in your browser settings, or type it in.");
+        stopTracks();
+        setError("This browser couldn't start recording. Try Chrome or Safari, or type it in.");
         setPhase("error");
       }
     };

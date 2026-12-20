@@ -1,7 +1,7 @@
 // Voice note → draft of a new contact. Nothing is saved here: the form shows the draft for the user to review.
 // The audio goes to OpenAI for transcription and is never stored.
 import { NextResponse } from "next/server";
-import { aiFailed, clientToday, guardAi, logAiUsage, readAudio } from "@/lib/ai-guard";
+import { aiFailed, clientToday, guardAi, settleAi, readAudio, type AiContext } from "@/lib/ai-guard";
 import {
   CONTACT_INSTRUCTIONS, clip, cleanDate, cleanType, contactDraftSchema, type ContactDraft,
 } from "@/lib/ai-prompts";
@@ -12,6 +12,10 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const ctx = await guardAi("voice_contact");
   if (ctx instanceof NextResponse) return ctx;
+  return settleAi(ctx, () => handle(request, ctx));
+}
+
+async function handle(request: Request, ctx: AiContext) {
 
   const form = await request.formData().catch(() => null);
   if (!form) return NextResponse.json({ error: "No recording received." }, { status: 400 });
@@ -33,7 +37,6 @@ export async function POST(request: Request) {
       CONTACT_INSTRUCTIONS,
       `Today is ${today}.\n\nVoice note transcript:\n${transcript}`,
     );
-    await logAiUsage(ctx.user.id, "voice_contact");
 
     const c = draft.contact;
     const allowed = new Set(areaNames);
