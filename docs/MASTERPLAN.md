@@ -1,7 +1,7 @@
 # MASTERPLAN · NEXUS
 
 > Nombre del producto: **NEXUS** (antes "My Portfolio of People"). Proyecto final (HW6) de "AI Assisted Development of Products and Services".
-> Equipo: Sruly Pollak, Joel Aserraf, Joseph Benzaquen.
+> Equipo: Joseph Benzaquen, Israel Pollack, Joel Aserraf.
 > Estado: **completo** (los 19 bloques respondidos). Listo para empezar a construir.
 > **Toda la web es en inglés:** cada texto, botón, instrucción, mensaje de error, email y lista que ve el usuario. (Este master plan está en español solo para el equipo.)
 >

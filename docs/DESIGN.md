@@ -1,7 +1,7 @@
 # NEXUS: Design Document
 
 *The personal CRM for business students and young professionals.*
-Team: Sruly Pollak, Joel Aserraf and Joseph Benzaquen · December 2026
+Team: Joseph Benzaquen, Israel Pollack and Joel Aserraf · December 2026
 
 - Live app: https://nexus-ashy-sigma-pids70lfrk.vercel.app
 - Code: https://github.com/josephhomeworksai-hash/nexus

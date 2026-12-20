@@ -130,9 +130,9 @@ pres.addSection({ title: "Opening" });
 let s = pres.addSlide({ masterName: "NEXUS Cover", sectionTitle: "Opening" });
 s.addText("Remember everyone you meet", { placeholder: "title" });
 s.addText("NEXUS is the personal CRM for business students and young professionals.", { placeholder: "body" });
-s.addText("Sruly Pollak · Joel Aserraf · Joseph Benzaquen", { x: M, y: 6.6, w: 6, h: 0.35, fontFace: "Calibri", fontSize: 14, color: DIM, margin: 0, isTextBox: true });
+s.addText("Joseph Benzaquen · Israel Pollack · Joel Aserraf", { x: M, y: 6.6, w: 6, h: 0.35, fontFace: "Calibri", fontSize: 14, color: DIM, margin: 0, isTextBox: true });
 desktopShot(s, "21-landing-1440.png", 7.3, 1.55, 5.45);
-s.addNotes(`[0:00–0:20] Hi, we're Sruly, Joel and Joseph, and this is NEXUS: a personal CRM for business students and young professionals. Its promise is simple: remember everyone you meet.
+s.addNotes(`[0:00–0:20] Hi, we're Joseph, Israel and Joel, and this is NEXUS: a personal CRM for business students and young professionals. Its promise is simple: remember everyone you meet.
 ON SCREEN: the live landing page at nexus-ashy-sigma-pids70lfrk.vercel.app.`);
 
 /* ---------- 2. Problem ---------- */
@@ -205,11 +205,11 @@ desktopShot(s, "35-ai-voice-update-1440.png", M, 1.95, 7.6);
 const up = { x: 8.45, w: W - M - 8.45 };
 s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: up.x, y: 1.95, w: up.w, h: 1.75, rectRadius: 0.12, fill: { color: VIOLET_SOFT }, line: { color: VIOLET_SOFT }, objectName: "update-you-say" });
 iconBadge(s, "LuQuote", up.x + 0.3, 2.2, 0.5);
-s.addText("\"Su nuevo mail es michael.torres@gmail.com, se mudó a Miami y le encanta el golf.\"",
+s.addText("\"Quick update on Michael: his new email is michael.torres@gmail.com, he moved to Miami, and he loves golf.\"",
   { x: up.x + 1.0, y: 2.15, w: up.w - 1.3, h: 1.4, fontFace: "Calibri", fontSize: 15, italic: true, color: TEXT, margin: 0, valign: "top", isTextBox: true });
 s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: up.x, y: 3.9, w: up.w, h: 2.8, rectRadius: 0.12, fill: { color: CARD }, line: { color: LINE, width: 1 }, objectName: "update-changes" });
 s.addText("NEXUS changes", { x: up.x + 0.3, y: 4.1, w: up.w - 0.6, h: 0.35, fontFace: "Arial", fontSize: 15, bold: true, color: "C4B5FD", margin: 0, isTextBox: true });
-[["Email", "michael.torres@gmail.com"], ["City", "New York → Miami"], ["Key points", "+ Le encanta el golf"], ["Everything else", "Unchanged"]]
+[["Email", "michael.torres@gmail.com"], ["City", "New York → Miami"], ["Key points", "+ Loves golf"], ["Everything else", "Unchanged"]]
   .forEach(([k, v], i) => {
     const y = 4.6 + i * 0.5;
     s.addText(k, { x: up.x + 0.3, y, w: up.w - 0.6, h: 0.22, fontFace: "Calibri", fontSize: 12, color: DIM, margin: 0, isTextBox: true });
@@ -334,7 +334,7 @@ s.addText("Submission", { placeholder: "title" });
 sub(s, "Everything the assignment asks for, in one place");
 const LIVE = "https://nexus-ashy-sigma-pids70lfrk.vercel.app", REPO = "https://github.com/josephhomeworksai-hash/nexus";
 [
-  ["LuUsers", "Team", "Sruly Pollak · Joel Aserraf · Joseph Benzaquen"],
+  ["LuUsers", "Team", "Joseph Benzaquen · Israel Pollack · Joel Aserraf"],
   ["LuGlobe", "Live app", "nexus-ashy-sigma-pids70lfrk.vercel.app", LIVE],
   ["LuGithub", "GitHub repository", "github.com/josephhomeworksai-hash/nexus", REPO],
   ["LuFileText", "Design document", "docs/DESIGN.md in the repository"],
