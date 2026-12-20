@@ -5,7 +5,7 @@ hablaron. Tiene un plan gratis y uno Premium ($4.99/mes) con notas de voz y reda
 
 - **App en vivo:** https://nexus-ashy-sigma-pids70lfrk.vercel.app
 - **Repositorio:** https://github.com/josephhomeworksai-hash/nexus
-- **Equipo:** Sruly, Joel Aserraf y Joseph Benzaquen
+- **Equipo:** Sruly Pollak, Joel Aserraf y Joseph Benzaquen
 
 ## 1. Invitaciones que vas a recibir
 

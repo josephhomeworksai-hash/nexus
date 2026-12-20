@@ -130,7 +130,7 @@ pres.addSection({ title: "Opening" });
 let s = pres.addSlide({ masterName: "NEXUS Cover", sectionTitle: "Opening" });
 s.addText("Remember everyone you meet", { placeholder: "title" });
 s.addText("NEXUS is the personal CRM for business students and young professionals.", { placeholder: "body" });
-s.addText("Sruly · Joel Aserraf · Joseph Benzaquen", { x: M, y: 6.6, w: 6, h: 0.35, fontFace: "Calibri", fontSize: 14, color: DIM, margin: 0, isTextBox: true });
+s.addText("Sruly Pollak · Joel Aserraf · Joseph Benzaquen", { x: M, y: 6.6, w: 6, h: 0.35, fontFace: "Calibri", fontSize: 14, color: DIM, margin: 0, isTextBox: true });
 desktopShot(s, "21-landing-1440.png", 7.3, 1.55, 5.45);
 s.addNotes(`[0:00–0:20] Hi, we're Sruly, Joel and Joseph, and this is NEXUS: a personal CRM for business students and young professionals. Its promise is simple: remember everyone you meet.
 ON SCREEN: the live landing page at nexus-ashy-sigma-pids70lfrk.vercel.app.`);
@@ -320,7 +320,7 @@ s.addText("Submission", { placeholder: "title" });
 sub(s, "Everything the assignment asks for, in one place");
 const LIVE = "https://nexus-ashy-sigma-pids70lfrk.vercel.app", REPO = "https://github.com/josephhomeworksai-hash/nexus";
 [
-  ["LuUsers", "Team", "Sruly · Joel Aserraf · Joseph Benzaquen"],
+  ["LuUsers", "Team", "Sruly Pollak · Joel Aserraf · Joseph Benzaquen"],
   ["LuGlobe", "Live app", "nexus-ashy-sigma-pids70lfrk.vercel.app", LIVE],
   ["LuGithub", "GitHub repository", "github.com/josephhomeworksai-hash/nexus", REPO],
   ["LuFileText", "Design document", "docs/DESIGN.md in the repository"],
