@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { GoogleG, Icon } from "@/components/icons";
+import { GoogleButton } from "@/components/google-button";
+import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/ui";
 
 const STEPS = [
@@ -34,9 +35,7 @@ export default function Landing() {
               what you talked about. Find the right person in seconds when you need them.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href="/contacts" className="btn btn-google btn-lg">
-                <GoogleG /> Continue with Google
-              </Link>
+              <GoogleButton className="btn btn-google btn-lg" />
               <Link href="/pricing" className="btn btn-lg">See pricing</Link>
             </div>
             <p className="mt-4 text-sm text-dim">Free forever for unlimited contacts. Premium is $4.99/month.</p>
@@ -143,9 +142,7 @@ export default function Landing() {
         <div className="rounded-2xl bg-accent p-10 text-center text-on-accent sm:p-16">
           <h2 className="relative text-3xl font-semibold tracking-tight sm:text-4xl">Start your portfolio today</h2>
           <p className="relative mx-auto mt-4 max-w-md opacity-80">One click with Google. Unlimited contacts on the free plan.</p>
-          <Link href="/contacts" className="btn btn-google btn-lg relative mt-8">
-            <GoogleG /> Continue with Google
-          </Link>
+          <GoogleButton className="btn btn-google btn-lg relative mt-8" />
         </div>
       </section>
     </>

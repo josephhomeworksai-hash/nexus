@@ -1,21 +1,100 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { GoogleG, Icon } from "@/components/icons";
+import { goToStripe } from "@/components/shell";
 import { Avatar, Modal } from "@/components/ui";
-import { MOCK_USER, VOICE_LIMIT, VOICE_USED } from "@/lib/data";
+import { VOICE_LIMIT } from "@/lib/data";
+import { createClient } from "@/lib/supabase/client";
 import { ACCENTS, setPrefs, usePrefs, type Theme, type View } from "@/lib/prefs";
+import { useSession } from "@/lib/session";
 import { useStore } from "@/lib/store";
 
 export default function Settings() {
   const router = useRouter();
-  const { plan, setPlan, openUpgrade, contacts, showToast } = useStore();
-  const [panel, setPanel] = useState<null | "portal" | "delete">(null);
+  const { plan, refreshPlan, openUpgrade, contacts, showToast } = useStore();
+  const [panel, setPanel] = useState<null | "delete">(null);
+  const [opening, setOpening] = useState(false);
+  const [sub, setSub] = useState<Subscription | null>(null);
+  const checkout = useSearchParams().get("checkout");
   const [confirmText, setConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  const deleteAccount = async () => {
+    setDeleting(true);
+    const res = await fetch("/api/account", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm: "DELETE" }),
+    }).catch(() => null);
+    const data = (await res?.json().catch(() => ({}))) as { error?: string } | undefined;
+    if (!res?.ok) {
+      setDeleting(false);
+      showToast(data?.error ?? "We couldn't delete your account. Please try again.");
+      return;
+    }
+    router.replace("/");
+    router.refresh();
+  };
   const premium = plan === "premium";
   const prefs = usePrefs();
+  const user = useSession();
+
+  // Back from Stripe: the webhook may land a moment after the redirect, so check the plan a few times.
+  useEffect(() => {
+    let stop = false;
+    (async () => {
+      if (checkout === "cancelled") showToast("Payment cancelled. You're still on Free.");
+      const tries = checkout === "success" ? 10 : 1;
+      for (let i = 0; i < tries && !stop; i++) {
+        if ((await refreshPlan()) === "premium") {
+          if (checkout === "success") showToast("Payment received. You're Premium!");
+          break;
+        }
+        if (i < tries - 1) await new Promise((r) => setTimeout(r, 1500));
+      }
+      if (checkout && !stop) router.replace("/settings");
+    })();
+    return () => { stop = true; };
+  }, [checkout, refreshPlan, showToast, router]);
+
+  // Voice notes used this month (rows in ai_usage; the server enforces the limit).
+  const [voiceUsed, setVoiceUsed] = useState<number | null>(null);
+  useEffect(() => {
+    if (!premium) return;
+    let stop = false;
+    const now = new Date();
+    const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+    createClient()
+      .from("ai_usage")
+      .select("id", { count: "exact", head: true })
+      .in("kind", ["voice_contact", "voice_interaction"])
+      .gte("created_at", since)
+      .then(({ count }) => { if (!stop) setVoiceUsed(count ?? 0); });
+    return () => { stop = true; };
+  }, [premium]);
+
+  // Price and renewal date, straight from Stripe.
+  useEffect(() => {
+    if (!premium) return;
+    let stop = false;
+    fetch("/api/billing")
+      .then((r) => r.json() as Promise<{ subscription: Subscription | null }>)
+      .then((d) => { if (!stop) setSub(d.subscription); })
+      .catch(() => {});
+    return () => { stop = true; };
+  }, [premium]);
+
+  const manage = async () => {
+    setOpening(true);
+    const problem = await goToStripe("/api/portal");
+    if (problem) {
+      showToast(problem);
+      setOpening(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -26,14 +105,16 @@ export default function Settings() {
         <h2 className="font-semibold">Account</h2>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <Avatar name={MOCK_USER.name} size={52} />
+            <Avatar name={user.name} photo={user.avatarUrl ?? undefined} size={52} />
             <div>
-              <p className="font-medium">{MOCK_USER.name}</p>
-              <p className="text-sm text-muted">{MOCK_USER.email}</p>
+              <p className="font-medium">{user.name}</p>
+              <p className="text-sm text-muted">{user.email}</p>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-dim"><GoogleG size={12} /> Signed in with Google</p>
             </div>
           </div>
-          <Link href="/" className="btn"><Icon name="logout" size={16} /> Log out</Link>
+          <form action="/auth/signout" method="post">
+            <button type="submit" className="btn"><Icon name="logout" size={16} /> Log out</button>
+          </form>
         </div>
       </section>
 
@@ -90,11 +171,11 @@ export default function Settings() {
               {premium && <span className="chip chip-ok">Active</span>}
             </p>
             <p className="mt-1.5 text-sm text-muted">
-              {premium ? "$39 per year · renews on Dec 16, 2027" : "Unlimited contacts, areas, filters and a timeline for everyone."}
+              {premium ? describe(sub) : "Unlimited contacts, areas, filters and a timeline for everyone."}
             </p>
           </div>
           {premium ? (
-            <button className="btn" onClick={() => setPanel("portal")}><Icon name="external" size={15} /> Manage subscription</button>
+            <button className="btn" onClick={manage} disabled={opening}><Icon name="external" size={15} /> {opening ? "Opening Stripe…" : "Manage subscription"}</button>
           ) : (
             <button className="btn btn-primary" onClick={openUpgrade}>Upgrade to Premium</button>
           )}
@@ -104,10 +185,10 @@ export default function Settings() {
           <div className="mt-6 border-t border-line pt-5">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted">Voice notes this month</span>
-              <span className="tabular-nums">{VOICE_USED} / {VOICE_LIMIT}</span>
+              <span className="tabular-nums">{voiceUsed ?? "…"} / {VOICE_LIMIT}</span>
             </div>
             <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-ink/[0.07]">
-              <div className="h-full rounded-full" style={{ width: `${(VOICE_USED / VOICE_LIMIT) * 100}%`, background: "var(--accent)" }} />
+              <div className="h-full rounded-full" style={{ width: `${((voiceUsed ?? 0) / VOICE_LIMIT) * 100}%`, background: "var(--accent)" }} />
             </div>
             <p className="mt-2 text-xs text-dim">Up to 4 minutes per note. Resets on the 1st of each month.</p>
           </div>
@@ -141,24 +222,6 @@ export default function Settings() {
         <button className="btn btn-danger mt-4" onClick={() => { setConfirmText(""); setPanel("delete"); }}><Icon name="trash" size={15} /> Delete account</button>
       </section>
 
-      {panel === "portal" && (
-        <Modal title="Manage subscription" onClose={() => setPanel(null)}>
-          <div className="mb-4 flex items-center justify-between text-xs text-dim">
-            <span>Stripe Customer Portal · simulated</span><span className="chip chip-warn !h-5">Test mode</span>
-          </div>
-          <div className="rounded-2xl border border-line bg-sunken p-4 text-sm">
-            <div className="flex justify-between"><span className="text-muted">Plan</span><span>Premium · yearly</span></div>
-            <div className="mt-2 flex justify-between"><span className="text-muted">Next payment</span><span>$39.00 on Dec 16, 2027</span></div>
-            <div className="mt-2 flex justify-between"><span className="text-muted">Card</span><span className="tabular-nums">•••• 4242</span></div>
-          </div>
-          <p className="mt-4 text-sm text-muted">If you cancel, you keep Premium until the end of the period you paid for, then go back to Free. You never lose your contacts.</p>
-          <div className="mt-6 flex justify-end gap-2.5">
-            <button className="btn" onClick={() => setPanel(null)}>Keep Premium</button>
-            <button className="btn btn-danger" onClick={() => { setPlan("free"); setPanel(null); showToast("Subscription cancelled"); }}>Cancel subscription</button>
-          </div>
-        </Modal>
-      )}
-
       {panel === "delete" && (
         <Modal title="Delete your account?" onClose={() => setPanel(null)}>
           <p className="text-sm text-muted">
@@ -172,16 +235,29 @@ export default function Settings() {
             <button className="btn" onClick={() => setPanel(null)}>Cancel</button>
             <button
               className="btn btn-danger disabled:cursor-not-allowed disabled:opacity-40"
-              disabled={confirmText !== "DELETE"}
-              onClick={() => { setPanel(null); showToast("Account deleted (simulated)"); router.push("/"); }}
+              disabled={confirmText !== "DELETE" || deleting}
+              onClick={() => void deleteAccount()}
             >
-              Delete everything
+              {deleting ? "Deleting…" : "Delete everything"}
             </button>
           </div>
         </Modal>
       )}
     </div>
   );
+}
+
+type Subscription = { interval: string | null; amount: number | null; periodEnd: string | null; cancelAtPeriodEnd: boolean };
+
+function describe(sub: Subscription | null) {
+  if (!sub) return "Premium features unlocked.";
+  const price = sub.amount != null ? `$${(sub.amount / 100).toFixed(sub.amount % 100 ? 2 : 0)}` : "";
+  const per = sub.interval === "year" ? "per year" : sub.interval === "month" ? "per month" : "";
+  const date = sub.periodEnd
+    ? new Date(sub.periodEnd).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    : "";
+  const when = date ? (sub.cancelAtPeriodEnd ? ` · ends on ${date}, then back to Free` : ` · renews on ${date}`) : "";
+  return `${price} ${per}${when}`.trim();
 }
 
 function Setting({ label, children }: { label: string; children: React.ReactNode }) {

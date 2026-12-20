@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  EMPTY_CONTACT, INTERACTION_TYPES, TODAY_ISO, VOICE_CONTACT_DRAFT, fullName, hasContactInfo,
+  EMPTY_CONTACT, INTERACTION_TYPES, TODAY_ISO, fullName, hasContactInfo,
   type Contact, type InteractionType,
 } from "@/lib/data";
+import { PHOTO_MAX_BYTES, PHOTO_TYPES, preparePhoto } from "@/lib/photo";
 import { useStore } from "@/lib/store";
 import { AreaPicker } from "./area-picker";
 import { Icon } from "./icons";
@@ -14,6 +15,13 @@ import { Avatar, Field, PremiumTag } from "./ui";
 import { VoiceRecorder } from "./voice";
 
 type Draft = Omit<Contact, "id">;
+
+/** What /api/ai/voice-contact returns (see src/app/api/ai/voice-contact/route.ts). */
+type VoiceContactDraft = {
+  contact: Pick<Draft, "firstName" | "lastName" | "company" | "role" | "city" | "areas" | "relationship" | "howWeMet"
+    | "keyPoints" | "email" | "linkedin" | "phone" | "nextFollowUp" | "followUpDate">;
+  first: { date: string; type: InteractionType; place: string; notes: string };
+};
 
 export function ContactForm({ existing, startWithVoice }: { existing?: Contact; startWithVoice?: boolean }) {
   const router = useRouter();
@@ -26,25 +34,39 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
   const [aiDraft, setAiDraft] = useState(false);
   const [verify, setVerify] = useState({ email: false, phone: false });
   const [nameError, setNameError] = useState(false);
-    const [photoError, setPhotoError] = useState("");
+  const [photoError, setPhotoError] = useState("");
+  const [photoBlob, setPhotoBlob] = useState<Blob | null>(null);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setF((p) => ({ ...p, [k]: v }));
 
-  const fillFromVoice = () => {
-    setF((p) => ({ ...p, ...VOICE_CONTACT_DRAFT.contact }));
-    setFirst(VOICE_CONTACT_DRAFT.first);
-    setVerify({ email: true, phone: true });
+  const fillFromVoice = (draft: VoiceContactDraft) => {
+    // Keep anything already typed; the AI only fills fields it heard something for.
+    setF((p) => {
+      const next = { ...p };
+      for (const [k, v] of Object.entries(draft.contact) as [keyof VoiceContactDraft["contact"], string & string[]][]) {
+        if (Array.isArray(v) ? v.length : v) (next as Record<string, unknown>)[k] = v;
+      }
+      return next;
+    });
+    setFirst(draft.first);
+    setVerify({ email: Boolean(draft.contact.email), phone: Boolean(draft.contact.phone) });
     setAiDraft(true);
     setRecording(false);
     setNameError(false);
   };
 
-  const onPhoto = (file?: File) => {
+  const onPhoto = async (file?: File) => {
     if (!file) return;
-    if (!file.type.startsWith("image/")) return setPhotoError("Only image files are allowed.");
-    if (file.size > 5 * 1024 * 1024) return setPhotoError("That photo is over 5 MB. Please choose a smaller one.");
-    setPhotoError("");
-    set("photo", URL.createObjectURL(file));
+    if (!PHOTO_TYPES.includes(file.type)) return setPhotoError("Use a JPG, PNG or WebP image.");
+    if (file.size > PHOTO_MAX_BYTES) return setPhotoError("That photo is over 5 MB. Please choose a smaller one.");
+    try {
+      const blob = await preparePhoto(file);
+      setPhotoError("");
+      setPhotoBlob(blob);
+      set("photo", URL.createObjectURL(blob));
+    } catch {
+      setPhotoError("We couldn't read that image. Try another one.");
+    }
   };
 
   const save = () => {
@@ -54,7 +76,7 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
       return;
     }
     if (existing) {
-      updateContact(existing.id, f);
+      updateContact(existing.id, f, photoBlob ?? undefined);
       showToast("Changes saved");
       router.push(`/contacts/${existing.id}`);
       return;
@@ -63,7 +85,7 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
     const id = addContact({
       ...f,
       interactions: hasFirst ? [{ id: "i-first", ...first, source: aiDraft ? "voice" : "manual" }] : [],
-    });
+    }, photoBlob ?? undefined);
     showToast(`${f.firstName} added to your portfolio`);
     router.push(`/contacts/${id}`);
   };
@@ -111,9 +133,9 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
           <div>
             <label className="btn btn-sm cursor-pointer">
               <Icon name="camera" size={15} /> {f.photo ? "Change photo" : "Add photo"}
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
+              <input type="file" accept={PHOTO_TYPES.join(",")} className="hidden" onChange={(e) => void onPhoto(e.target.files?.[0])} />
             </label>
-            <p className={`mt-1.5 text-xs ${photoError ? "text-danger" : "text-dim"}`}>{photoError || "Images only, up to 5 MB."}</p>
+            <p className={`mt-1.5 text-xs ${photoError ? "text-danger" : "text-dim"}`}>{photoError || "JPG, PNG or WebP, up to 5 MB."}</p>
           </div>
         </div>
 
@@ -203,10 +225,11 @@ export function ContactForm({ existing, startWithVoice }: { existing?: Contact; 
       </div>
 
       {recording && (
-        <VoiceRecorder
+        <VoiceRecorder<VoiceContactDraft>
           title="New contact from a voice note"
           prompt="Tell us how, when and where you met and what you talked about."
-          onDone={fillFromVoice}
+          endpoint="/api/ai/voice-contact"
+          onResult={fillFromVoice}
           onClose={() => setRecording(false)}
         />
       )}
