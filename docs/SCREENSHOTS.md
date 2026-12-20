@@ -57,6 +57,10 @@ Escritorio a 1440 px y celular a 375 px. Las de celular se sacaron con un marco 
 | 33 | `33-ai-briefing-1440.png` | — | Briefing real generado por OpenAI desde las notas de Michael |
 | 34 | `34-ai-email-draft-1440.png` | — | Mail de seguimiento real (en español, firmado "Joseph") listo para abrir en Gmail |
 | 35 | `35-ai-voice-update-1440.png` | — | Editar un contacto con una nota de voz: la AI cambia solo el mail, la ciudad y agrega un key point |
+| 36 | `36-ai-voice-recording-1440.png` | — | Grabando una nota de voz para un contacto nuevo |
+| 37 | `37-ai-voice-contact-draft-1440.png` | — | Contacto nuevo llenado por la AI desde la nota de voz (audio real, OpenAI real) |
+| 38 | `38-ai-voice-contact-draft-details-1440.png` | — | El mismo borrador: key points, contact info y la primera conversación |
+| 39 | `39-ai-voice-interaction-1440.png` | — | Nota de voz en el timeline: la AI propone la interacción y un key point nuevo |
 
 Falta: captura de la nota de voz grabada con el micrófono (la tiene que grabar una persona).
 

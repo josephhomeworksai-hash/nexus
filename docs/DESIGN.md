@@ -56,7 +56,7 @@ The key idea is that **capturing context should take 30 seconds**. With Premium,
 | Plan | Price | What you get |
 |---|---|---|
 | **Free** | $0, forever | Unlimited contacts with photos, areas, filters and search, interactions logged by hand, a timeline for every person |
-| **Premium** | **$4.99/month or $39/year** (35% off yearly) | Everything in Free, plus: voice notes that create a contact, voice notes that add a conversation to a profile, a briefing before a meeting, AI follow-up emails that open in Gmail, and the Insights dashboard |
+| **Premium** | **$4.99/month or $39/year** (35% off yearly) | Everything in Free, plus: voice notes that create a contact, voice notes that add a conversation to a profile, voice notes that update a saved contact, a briefing before a meeting, AI follow-up emails that open in Gmail, and the Insights dashboard |
 
 - There is no free trial: the Free plan already lets you try the core product.
 - Payments use **Stripe Checkout** (test mode for this project). Users cancel or change plans themselves in the Stripe Customer Portal. When Premium is cancelled, it stays active until the end of the period already paid.
@@ -76,10 +76,11 @@ A voice note costs a few cents in OpenAI usage: a 2-minute transcription plus a 
 4. **Interactions timeline.** Coffee, lunch, call, event… with the date, place and what you talked about.
 5. **Voice note → new contact** (Premium). The AI drafts the full profile. Nothing is saved until you approve it, and the email and phone are marked "verify".
 6. **Voice note → new interaction** (Premium). From any profile, describe the meeting. The AI proposes the date (it understands "last Tuesday"), the type, the place, notes and a new key point.
-7. **Briefing before a meeting** (Premium). A short summary of who they are, where you left off, what's good to remember and a suggested next step.
-8. **AI follow-up email** (Premium). A personal draft signed with your name. Edit it, then open it in Gmail with everything filled in.
-9. **Insights** (Premium). Your network by area, company and city, activity by month, which relationships are going cold, and upcoming follow-ups.
-10. **Admin panel** (team only). Real totals for users, Free vs. Premium, sign-ups per week and AI usage. Admins never see users' contacts or notes.
+7. **Voice note → update a contact** (Premium). On Edit contact, say what's new ("his new email is…, he moved to Miami"). The AI changes only what you mention, adds new key points and areas without deleting anything, and lists what changed for you to approve.
+8. **Briefing before a meeting** (Premium). A short summary of who they are, where you left off, what's good to remember and a suggested next step.
+9. **AI follow-up email** (Premium). A personal draft signed with your name. Edit it, then open it in Gmail with everything filled in.
+10. **Insights** (Premium). Your network by area, company and city, activity by month, which relationships are going cold, and upcoming follow-ups.
+11. **Admin panel** (team only). Real totals for users, Free vs. Premium, sign-ups per week and AI usage. Admins never see users' contacts or notes.
 
 ## 7. How it works (architecture in simple terms)
 

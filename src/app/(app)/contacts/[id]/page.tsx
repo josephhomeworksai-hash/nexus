@@ -214,7 +214,7 @@ export default function ProfilePage() {
           )}
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Date" hint={draft.source === "voice" ? "“Yesterday” → Dec 15" : undefined}>
+              <Field label="Date" hint={draft.source === "voice" ? "Date taken from your voice note. Change it if needed." : undefined}>
                 <input className="input" type="date" max={TODAY_ISO} value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} />
               </Field>
               <Field label="Type">
