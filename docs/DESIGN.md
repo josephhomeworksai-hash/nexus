@@ -1,10 +1,40 @@
 # NEXUS: Design Document
 
 *The personal CRM for business students and young professionals.*
-Team: Joseph Benzaquen, Israel Pollack and Joel Aserraf · December 2026
+December 2026
 
-- Live app: https://nexus-ashy-sigma-pids70lfrk.vercel.app
-- Code: https://github.com/josephhomeworksai-hash/nexus
+## Submission
+
+**Team members**
+- Joseph Benzaquen
+- Israel Pollack
+- Joel Aserraf
+
+**Links**
+- Live app (Vercel): https://nexus-ashy-sigma-pids70lfrk.vercel.app
+- GitHub repository: https://github.com/josephhomeworksai-hash/nexus
+
+**Files submitted with this document**
+| What the assignment asks for | File |
+|---|---|
+| Design document | `DESIGN.md` (this file; also in the repository at `docs/DESIGN.md`) |
+| Presentation, with screenshots of the app | `NEXUS-presentation.pptx` |
+| Demo video, 5 minutes or less | `NEXUS-demo-video.mp4` |
+
+**Technical requirements**
+| Requirement | How NEXUS meets it |
+|---|---|
+| Database (Supabase) | Contacts, areas, conversations, plans and AI usage in 6 tables. Each user can only read their own rows (Row Level Security). |
+| Hosting (Vercel) | Live at the public URL above. Every change merged into `main` is published automatically. |
+| Payments (Stripe, test mode) | Premium at $4.99/month or $39/year through Stripe Checkout. Users cancel or switch plans in Stripe's customer portal. |
+| AI feature (OpenAI API) | Voice notes that create a contact, add a conversation or update a contact; meeting briefings; follow-up emails. |
+| Sign-in (Google OAuth) | "Continue with Google" on the home page. |
+| File storage (Supabase Storage) | Contact photos, in a private bucket. |
+
+**How to try it**
+1. Open the live app and click **Continue with Google**.
+2. Add a contact, then log a conversation on its profile (free plan).
+3. To try the AI features, go to **Settings → Upgrade** and pay with Stripe's test card 4242 4242 4242 4242 (any future date, any CVC). No real money is charged.
 
 ---
 
